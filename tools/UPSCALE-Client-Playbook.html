@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPSCALE — Client Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Inter:wght@400;500;600&family=Lexend+Exa:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#051C19; --bg2:#08231F; --panel:#0B2925; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --tx:#E8EFED; --mu:#8EA7A1; --dim:#5F7B75; --ac:#A8E6C9; --warn:#F2C37A; --bad:#F09A8E;
+  --ar:'IBM Plex Sans Arabic',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace; --wide:'Lexend Exa','IBM Plex Sans Arabic',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--ar);font-size:15.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--ac)}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+/* sidebar */
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;border-left:1px solid var(--line);padding:26px 18px;background:var(--bg)}
+aside .logo{display:block;width:150px;opacity:.95;margin-bottom:6px}
+aside .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;direction:ltr;text-align:right}
+.client-box{margin:20px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.client-box label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);display:block;direction:ltr;text-align:right}
+.client-box select{width:100%;margin:6px 0 8px;background:var(--panel);color:var(--tx);border:1px solid var(--line2);border-radius:7px;padding:7px 8px;font-family:var(--ar);font-size:14px}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--tx);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.total{margin:4px 0 16px}
+.total .bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.total .bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.total span{font-family:var(--mono);font-size:11px;color:var(--mu)}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--mu);text-decoration:none;font-size:13.5px;line-height:1.4}
+nav a:hover{background:var(--bg2);color:var(--tx)}
+nav a.active{background:var(--panel);color:var(--tx)}
+nav a .n{font-family:var(--mono);font-size:10.5px;color:var(--dim);min-width:20px}
+nav a .p{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--dim)}
+nav a .p.done{color:var(--ac)}
+nav .grp{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);margin:14px 8px 4px;direction:ltr;text-align:right}
+/* main */
+main{padding:56px 64px 120px;max-width:1040px}
+.hero{padding-bottom:40px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--mu);direction:ltr;text-align:right;text-transform:uppercase}
+.hero h1{font-family:var(--wide);font-weight:300;font-size:40px;line-height:1.35;margin:14px 0 14px;letter-spacing:-.01em}
+.hero p{color:var(--mu);max-width:720px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;direction:ltr;justify-content:flex-end}
+.flow span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;color:var(--mu)}
+section.phase{padding:64px 0 20px;border-bottom:1px solid var(--line)}
+.ph-head{display:flex;align-items:baseline;gap:16px;margin-bottom:6px}
+.ph-num{font-family:var(--wide);font-weight:300;font-size:44px;color:var(--dim);line-height:1}
+.ph-head h2{font-family:var(--ar);font-weight:600;font-size:26px;line-height:1.4}
+.ph-en{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;direction:ltr;text-align:right;margin-bottom:14px}
+.lead{color:var(--mu);max-width:760px;margin-bottom:22px}
+h3{font-size:17px;font-weight:600;margin:28px 0 10px}
+h3 small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--dim);font-weight:400;margin-inline-start:8px;direction:ltr;display:inline-block}
+p+p{margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px 18px}
+.card .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;direction:ltr;text-align:right;margin-bottom:6px}
+.card h4{font-size:15.5px;font-weight:600;margin-bottom:4px}
+.card p,.card li{color:var(--mu);font-size:14.5px}
+ul.dots{list-style:none;padding:0}
+ul.dots li{position:relative;padding-inline-start:16px;margin:4px 0}
+ul.dots li:before{content:"";position:absolute;right:0;top:.8em;width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.rule{border:1px solid var(--line2);border-radius:12px;padding:16px 18px;margin:18px 0;background:linear-gradient(0deg,transparent,rgba(255,255,255,.02))}
+.rule b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ac);display:block;margin-bottom:4px;direction:ltr;text-align:right}
+.rule.warn b{color:var(--warn)} .rule.bad b{color:var(--bad)}
+/* checklist */
+.check{list-style:none;margin:10px 0 6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.check li{display:flex;gap:12px;align-items:flex-start;padding:11px 16px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+.check li:first-child{border-top:0}
+.check li:hover{background:var(--bg2)}
+.check input{appearance:none;flex:0 0 18px;width:18px;height:18px;margin-top:5px;border:1.5px solid var(--line2);border-radius:5px;cursor:pointer;position:relative}
+.check input:checked{background:var(--ac);border-color:var(--ac)}
+.check input:checked:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check li.on span{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--dim)}
+.check span em{font-style:normal;color:var(--mu);font-size:13.5px;display:block}
+/* forms */
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin:12px 0}
+.form.two{grid-template-columns:1fr 1fr}
+.f label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:4px}
+.f input,.f textarea,.f select{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;color:var(--tx);font-family:var(--ar);font-size:14px}
+.f textarea{min-height:74px;resize:vertical;line-height:1.7}
+.f input:focus,.f textarea:focus{outline:none;border-color:var(--ac)}
+.f.full{grid-column:1/-1}
+.out{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.out div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.out small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);display:block;direction:ltr;text-align:right}
+.out b{font-family:var(--mono);font-size:19px;font-weight:500;direction:ltr;display:block;text-align:right}
+/* tables */
+table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+table.t th{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.1em;color:var(--dim);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line2);text-transform:uppercase}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mu)}
+table.t td:first-child{color:var(--tx);font-weight:500}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.script{background:var(--bg2);border:1px solid var(--line);border-right:2px solid var(--ac);border-radius:10px;padding:14px 16px;margin:10px 0;white-space:pre-line;font-size:14.5px}
+.script .who{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);display:block;margin-bottom:4px;direction:ltr;text-align:right}
+.score{font-family:var(--mono);font-size:13px;color:var(--mu);margin-top:8px}
+.score b{color:var(--tx)}
+/* white report card (his preferred analytics style) */
+.rep{background:#fff;color:#111;border-radius:14px;padding:20px 22px;margin:14px 0;font-family:'Inter',system-ui,sans-serif;direction:ltr}
+.rep .ttl{font-size:11px;font-weight:600;letter-spacing:.08em;color:#8a8f98;text-transform:uppercase;margin-bottom:12px}
+.rep table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.rep th{font-size:11px;font-weight:500;color:#8a8f98;padding:8px 8px;border-bottom:1px solid #ececec;text-align:left}
+.rep td{padding:10px 8px;border-bottom:1px solid #f0f0f0;color:#1d1f23;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep .r{text-align:right}.rep .c{text-align:center}
+.rep td[contenteditable]{outline:none;border-radius:4px}
+.rep td[contenteditable]:focus{background:#f6f7f9}
+.rep .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22a06b;margin-right:8px;vertical-align:middle}
+.rep .badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#eaf4ff;color:#2f6db3}
+.rep .res{color:#1f9d55;font-weight:500}
+.rep .ob{font-size:11.5px;border:1px solid #d9dbe0;background:#fff;border-radius:7px;padding:4px 9px;cursor:pointer;color:#333}
+.rep .ob:hover{background:#f6f7f9}
+.rep .acts{display:flex;gap:8px;margin-top:14px}
+.rep .acts .ob{font-size:12.5px;padding:7px 13px}
+.rep .w1{width:26%}.rep .w2{width:13%}.rep .w3{width:13%}.rep .w4{width:11%}.rep .w5{width:11%}.rep .w6{width:10%}.rep .w7{width:16%}
+.rep .sm{display:none}
+footer{margin-top:70px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  aside{position:relative;height:auto;border-left:0;border-bottom:1px solid var(--line)}
+  nav{display:none} aside.open nav{display:block}
+  main{padding:34px 20px 80px}
+  .grid2,.grid3,.form,.form.two,.out{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:28px}
+}
+@media (max-width:560px){.grid2,.grid3,.form,.form.two{grid-template-columns:1fr}
+.rep{padding:14px 8px}.rep table{font-size:10.5px}.rep th{font-size:9px;padding:6px 3px}.rep td{padding:8px 3px}
+.rep .w1{width:27%}.rep .w2{width:15%}.rep .w3{width:13%}.rep .w4{width:12%}.rep .w5{width:12%}.rep .w6{width:12%}.rep .w7{width:9%}
+.rep .badge{font-size:9.5px;padding:1px 5px}.rep .dot{margin-right:4px;width:6px;height:6px}
+.rep td .ob{padding:3px 5px}.rep .lg{display:none}.rep .sm{display:inline}.rep .acts .ob{font-size:11px;padding:6px 8px}}
+@media print{aside{display:none}.layout{display:block}main{max-width:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside id="side">
+  <img class="logo" alt="UPSCALE" src="data:image/png;base64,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">
+  <div class="tag">Client Playbook · A → Z</div>
+
+  <div class="client-box">
+    <label>ACTIVE CLIENT · العميل الحالي</label>
+    <select id="clientSel"></select>
+    <div class="btnrow">
+      <button class="btn" id="newClient">+ عميل جديد</button>
+      <button class="btn" id="renClient">تعديل الاسم</button>
+      <button class="btn" id="delClient">حذف</button>
+    </div>
+    <div class="btnrow" style="margin-top:6px">
+      <button class="btn" id="exp">Export ↓</button>
+      <button class="btn" id="imp">Import ↑</button>
+      <button class="btn" id="menu" style="display:none">الأقسام ☰</button>
+    </div>
+    <input type="file" id="impFile" accept=".json" hidden>
+  </div>
+
+  <div class="total"><span id="totTxt">0% مكتمل</span><div class="bar"><i id="totBar"></i></div></div>
+
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+
+<header class="hero">
+  <div class="kicker">The UPSCALE Client System — Version 1 · 2026</div>
+  <h1>نظام العمل مع أي براند جديد — من أول يوم لحد ما يكبر</h1>
+  <p>افتح الملف ده أول ما توقّع مع عميل. اختار العميل من فوق (أو اعمل عميل جديد)، وامشي على المراحل بالترتيب. كل شيكليست وكل خانة بتكتب فيها أرقام بتتحفظ تلقائيًا للعميل ده لوحده، فتقدر تشتغل على كذا براند في نفس الوقت من غير ما حاجة تختلط. اعمل Export كل فترة كنسخة احتياطية.</p>
+  <div class="flow">
+    <span>QUALIFY</span><span>AUDIT</span><span>IDENTITY</span><span>OFFER</span><span>GOALS</span><span>SETUP</span><span>CREATIVE</span><span>LAUNCH</span><span>FUNNEL</span><span>MEASURE</span><span>RETAIN</span><span>SCALE</span>
+  </div>
+</header>
+
+<!-- ========= 00 ========= -->
+<section class="phase" id="p0" data-title="المبادئ قبل أي حاجة" data-grp="FOUNDATION">
+  <div class="ph-head"><span class="ph-num">00</span><h2>المبادئ اللي بتحكم كل الشغل</h2></div>
+  <div class="ph-en">Operating principles</div>
+  <p class="lead">دي القواعد اللي اتكررت في كل الفيديوهات بشكل أو بآخر. لو نسيت أي حاجة في الملف، ارجع لهنا.</p>
+  <div class="grid2">
+    <div class="card"><div class="lbl">Cash over perfection</div><h4>الفلوس قبل الكمال</h4><p>ابدأ بيع وشغّل قبل ما كل حاجة تبقى مثالية. فانل "وحش" شغّال أحسن من فانل مثالي ما اتطلقش. الكاش المتحصّل مقدمًا أهم من الفواتير والوعود.</p></div>
+    <div class="card"><div class="lbl">One core offer</div><h4>عرض واحد قوي</h4><p>براند بيبيع كل حاجة لكل الناس = عميل محتار = ما بيشتريش. ركّز الإعلانات والمحتوى على المنتج/الكولكشن الأقوى (قاعدة 80/20).</p></div>
+    <div class="card"><div class="lbl">Test → find → replicate</div><h4>اختبر، لاقي اللي شغّال، كرّره</h4><p>لعبة الإعلانات كلها: تجرّب كذا حاجة، تلاقي اللي بيجيب نتيجة، وتكرره — وتكرره كمان مع العملاء التانيين في نفس النيش.</p></div>
+    <div class="card"><div class="lbl">One message everywhere</div><h4>رسالة واحدة في كل مكان</h4><p>الموقع والإنستغرام والتيك توك والإعلانات والريفيوز لازم يقولوا نفس الكلام. التناقض بيضيّع العميل وبيخلّي حتى الـ AI ما يرشّحش البراند.</p></div>
+    <div class="card"><div class="lbl">People buy, not algorithms</div><h4>الناس هي اللي بتشتري</h4><p>المحتوى بيتعمل للعميل المثالي، مش للخوارزمية. الثبات أهم من الكثافة: بوست واحد بهدف أحسن من ٦ بوستات عشوائية.</p></div>
+    <div class="card"><div class="lbl">Retention = real money</div><h4>الفلوس الحقيقية في الاحتفاظ</h4><p>أحسن نصيحة لما تكون في أول عميل أو تاني عميل: خلّي الخدمة ممتازة واحتفظ بيه أطول فترة. ده اللي بيجيب الإحالات من غير مطاردة.</p></div>
+  </div>
+  <ul class="check">
+    <li><input type="checkbox"><span>قريت المبادئ وفاهم إن المنتج اللي ببيعه = "مبيعات إضافية" مش "إدارة حسابات"</span></li>
+    <li><input type="checkbox"><span>مستعد أبدأ بسرعة وأتعلم من الأرقام، مش أستنى الكمال</span></li>
+  </ul>
+</section>
+
+<!-- ========= 01 ========= -->
+<section class="phase" id="p1" data-title="التأهيل: البراند يستاهل؟" data-grp="BEFORE YOU SIGN">
+  <div class="ph-head"><span class="ph-num">01</span><h2>التأهيل — هل البراند ده يستاهل تشتغل عليه؟</h2></div>
+  <div class="ph-en">Qualify the brand</div>
+  <p class="lead">أول حاجة تبص عليها قبل ما تقبل أي عميل: الكريتيف، المنتج، وطريقة البراند في تقديم نفسه. في البداية خد أي عميل عشان الخبرة، بعد كده كن انتقائي — في براندات أسهل بكتير في إنك تجيب لها فلوس.</p>
+  <h3>اختبار الـ ١٠ نقاط <small>QUALIFICATION SCORE</small></h3>
+  <ul class="check" data-score="q">
+    <li><input type="checkbox"><span>المنتج نفسه كويس ومميز وبيبان مختلف عن المنافسين <em>لو الناس شايفة إن المنتج مش مستاهل، ما فيش إعلان هيبيعه.</em></span></li>
+    <li><input type="checkbox"><span>الصور والفيديوهات الحالية جذابة ونظيفة (أو عنده استعداد يعمل محتوى) <em>أول حاجة العميل بيشوفها في الإعلان هي المحتوى.</em></span></li>
+    <li><input type="checkbox"><span>المتجر شغّال كويس (سلة / زد / Shopify) والدفع والشحن واضحين</span></li>
+    <li><input type="checkbox"><span>هامش الربح يسمح بالإعلان (سعر البيع على الأقل ٢.٥–٣ أضعاف التكلفة)</span></li>
+    <li><input type="checkbox"><span>عنده ميزانية إعلانات يومية حقيقية (حتى لو صغيرة) وفاهم إن الإعلانات بتتصرف من حسابه</span></li>
+    <li><input type="checkbox"><span>عنده مبيعات سابقة — حتى لو قليلة (يعني فيه Product-Market fit مبدئي)</span></li>
+    <li><input type="checkbox"><span>صاحب البراند بيرد بسرعة ومستعد ينفّذ اللي عليه (محتوى، عروض، مخزون)</span></li>
+    <li><input type="checkbox"><span>المخزون يكفي لو المبيعات زادت فجأة</span></li>
+    <li><input type="checkbox"><span>عنده هوية أو قصة واضحة (أو مستعد نبنيها في مرحلة ٣)</span></li>
+    <li><input type="checkbox"><span>متقبل نظام: تجربة مجانية ثم نسبة من المبيعات الإضافية</span></li>
+  </ul>
+  <div class="score" id="qScore"></div>
+  <div class="rule warn"><b>RED FLAGS</b>عايز ضمان نتائج من غير ما يلتزم باللي عليه · بيغيّر كل حاجة كل يومين · ما عندوش فلوس للإعلانات خالص · منتج ضعيف وبيقول "الإعلانات هي المشكلة" · بيطلب منك تشتغل على حسابه الشخصي بالباسورد.</div>
+</section>
+
+<!-- ========= 02 ========= -->
+<section class="phase" id="p2" data-title="الأرقام القديمة (Audit)" data-grp="BEFORE YOU SIGN">
+  <div class="ph-head"><span class="ph-num">02</span><h2>الأرقام القديمة — صورة البراند قبل ما تلمسه</h2></div>
+  <div class="ph-en">Discovery call &amp; audit · Baseline</div>
+  <p class="lead">من غير الأرقام دي ما تقدرش تثبت إنك جبت زيادة، وما تقدرش تحسب نسبتك. اسأل عنها في مكالمة الاكتشاف واطلب سكرين شوتس من المتجر والـ Ads Manager. كل الخانات بتتحفظ للعميل ده.</p>
+
+  <h3>بيانات البراند <small>BRAND INFO</small></h3>
+  <div class="form">
+    <div class="f"><label>اسم البراند</label><input data-k="brand"></div>
+    <div class="f"><label>حساب إنستغرام / تيك توك</label><input data-k="handle" class="ltr"></div>
+    <div class="f"><label>النيش / نوع المنتجات</label><input data-k="niche"></div>
+    <div class="f"><label>منصة المتجر</label><select data-k="platform"><option></option><option>سلة</option><option>زد</option><option>Shopify</option><option>WooCommerce</option><option>أخرى</option></select></div>
+    <div class="f"><label>الدولة / المدن اللي بيشحن لها</label><input data-k="geo"></div>
+    <div class="f"><label>تاريخ بداية الشغل</label><input type="date" data-k="start"></div>
+  </div>
+
+  <h3>الأرقام القديمة (آخر ٣ شهور) <small>BASELINE NUMBERS</small></h3>
+  <div class="form">
+    <div class="f"><label>متوسط المبيعات الشهرية (ريال) — ده الـ Baseline</label><input type="number" data-k="baseRev"></div>
+    <div class="f"><label>عدد الطلبات شهريًا</label><input type="number" data-k="baseOrders"></div>
+    <div class="f"><label>متوسط قيمة الطلب AOV (ريال)</label><input type="number" data-k="baseAov"></div>
+    <div class="f"><label>زوار المتجر شهريًا</label><input type="number" data-k="baseVisits"></div>
+    <div class="f"><label>نسبة التحويل % (طلبات ÷ زوار)</label><input type="number" step="0.01" data-k="baseCr"></div>
+    <div class="f"><label>صرف الإعلانات الشهري سابقًا (ريال)</label><input type="number" data-k="baseSpend"></div>
+    <div class="f"><label>ROAS السابق (المبيعات ÷ الصرف)</label><input type="number" step="0.01" data-k="baseRoas"></div>
+    <div class="f"><label>تكلفة الطلب CPA السابقة</label><input type="number" data-k="baseCpa"></div>
+    <div class="f"><label>نسبة العملاء اللي بيرجعوا يشتروا %</label><input type="number" data-k="baseRepeat"></div>
+    <div class="f"><label>تكلفة المنتج / هامش الربح %</label><input data-k="margin"></div>
+    <div class="f"><label>متابعين إنستغرام / تيك توك</label><input data-k="followers"></div>
+    <div class="f"><label>حجم قائمة الإيميل / SMS / واتساب</label><input data-k="list"></div>
+    <div class="f full"><label>أكثر ٣ منتجات مبيعًا</label><input data-k="bestSellers"></div>
+    <div class="f full"><label>إيه اللي جربه قبل كده في الإعلانات ونجح أو فشل؟</label><textarea data-k="history"></textarea></div>
+  </div>
+  <div class="out" id="auditOut"></div>
+
+  <h3>شيكليست الـ Audit <small>WHAT TO LOOK AT</small></h3>
+  <ul class="check">
+    <li><input type="checkbox"><span>أخدت سكرين شوت من لوحة المتجر لآخر ٣ شهور (مبيعات + طلبات) — ده الإثبات للـ Baseline</span></li>
+    <li><input type="checkbox"><span>شفت الـ Ads Manager القديم: أحسن إعلان، أسوأ إعلان، الـ CTR والـ CPA</span></li>
+    <li><input type="checkbox"><span>فتحت المتجر من الموبايل كعميل: السرعة، الصور، السعر، الشحن، طرق الدفع، الثقة (ريفيوز، سياسة إرجاع)</span></li>
+    <li><input type="checkbox"><span>بصيت على المحتوى: هل هو "كتالوج منتجات" بس؟ ولا فيه قصة وهوية؟</span></li>
+    <li><input type="checkbox"><span>بحثت عن البراند في جوجل وتيك توك وسألت ChatGPT عنه — إيه اللي بيظهر؟</span></li>
+    <li><input type="checkbox"><span>حددت ٣ منافسين وشفت إعلاناتهم في Meta Ad Library</span></li>
+    <li><input type="checkbox"><span>كتبت أكبر ٣ مشاكل شايفها (منتج / محتوى / عرض / متجر / إعلانات)</span></li>
+  </ul>
+  <div class="form two"><div class="f full"><label>أكبر ٣ مشاكل + أول ٣ فرص سريعة</label><textarea data-k="auditNotes"></textarea></div></div>
+</section>
+
+<!-- ========= 03 ========= -->
+<section class="phase" id="p3" data-title="الهوية والعميل المثالي" data-grp="STRATEGY">
+  <div class="ph-head"><span class="ph-num">03</span><h2>هوية البراند والعميل المثالي</h2></div>
+  <div class="ph-en">Identity · ICP · Miracles &amp; miseries</div>
+  <p class="lead">الهوية مش ألوان وخطوط — الهوية هي: البراند ده مين، بيكلّم مين، وليه حد يشتري منه هو بالذات وسط آلاف البراندات اللي عندها نفس المنتج. الناس ما بتشتريش لما تفهم، بتشتري لما تحس إن حد فاهمها.</p>
+
+  <h3>الأسئلة التلاتة <small>THE 3 QUESTIONS</small></h3>
+  <div class="form two">
+    <div class="f full"><label>١. بنبيع لمين؟ (العميل المثالي ICP: سنه، فين، بيلبس إيه، قيمه، بيحب إيه وبيكره إيه)</label><textarea data-k="q1"></textarea></div>
+    <div class="f full"><label>٢. إيه المنتجات اللي الناس دي مستعدة تدفع فيها؟ (بيلبسوا إيه، بيصرفوا على إيه، بيشاوروا على إيه ويقولوا "ده جامد")</label><textarea data-k="q2"></textarea></div>
+    <div class="f full"><label>٣. ليه يشتروا منّا إحنا مش من البراند التاني اللي عنده نفس المنتج؟ (ده الـ USP — أصعب سؤال)</label><textarea data-k="q3"></textarea></div>
+  </div>
+  <div class="rule"><b>TIP</b>دوّر على ناس "مش متخدومين كويس": مفيش براند بيكلّم أفكارهم أو أسلوب حياتهم. وكن محدد: مش "ناس بتحب اللبس"، لكن أسلوب حياة، طريقة تفكير، فلسفة. كل بوست لازم يخلّي اللي بيشوفه يقول "ده ليّا" أو "ده مش ليّا" — الوسط ممل.</div>
+
+  <h3>تفاصيل العميل المثالي <small>ICP</small></h3>
+  <div class="form">
+    <div class="f"><label>ديموغرافي (سن، جنس، دخل، شغل)</label><textarea data-k="demo"></textarea></div>
+    <div class="f"><label>جغرافي (دولة، مدينة، حي)</label><textarea data-k="geoIcp"></textarea></div>
+    <div class="f"><label>سيكوغرافي (قيم، أسلوب حياة، اهتمامات، مين بيتابع)</label><textarea data-k="psycho"></textarea></div>
+  </div>
+
+  <h3>المعاناة والحلم <small>MISERIES → MIRACLES</small></h3>
+  <p style="color:var(--mu)">المعاناة = المخاوف والمشاكل والإحباطات اللي عايز يهرب منها. الحلم = اللي نفسه يوصله. شغل التسويق إنه يعدّيه الفجوة. حل من غير مشكلة = كلام فاضي، ومشكلة من غير حلم = كآبة. اخلط الاتنين.</p>
+  <div class="form two">
+    <div class="f"><label>المعاناة (Miseries)</label><textarea data-k="miseries"></textarea></div>
+    <div class="f"><label>الحلم (Miracles)</label><textarea data-k="miracles"></textarea></div>
+  </div>
+
+  <h3>رسالة البراند <small>ONE MESSAGE</small></h3>
+  <div class="form two">
+    <div class="f full"><label>جملة الهوية / السلوجن (سطر واحد بيتقال في كل مكان)</label><input data-k="slogan"></div>
+    <div class="f full"><label>قصة المؤسس — ليه البراند ده موجود؟ (الناس محتاجة وش تشكره ووش تلومه)</label><textarea data-k="founder"></textarea></div>
+  </div>
+  <ul class="check">
+    <li><input type="checkbox"><span>جاوبت الأسئلة التلاتة مع صاحب البراند (مش لوحدي)</span></li>
+    <li><input type="checkbox"><span>الـ USP مكتوب في جملة واحدة ومش ممكن أي براند تاني يقولها ("جودة عالية" و"توصيل سريع" ممنوعين)</span></li>
+    <li><input type="checkbox"><span>البايو + الموقع + الإعلانات بقوا بيقولوا نفس الرسالة</span></li>
+    <li><input type="checkbox"><span>صاحب البراند موافق يظهر (Founder-led) — أو اتفقنا على بديل (UGC / وجه للبراند)</span></li>
+  </ul>
+</section>
+
+<!-- ========= 04 ========= -->
+<section class="phase" id="p4" data-title="العرض (Offer)" data-grp="STRATEGY">
+  <div class="ph-head"><span class="ph-num">04</span><h2>العرض — خلّي الرفض يبان غباء</h2></div>
+  <div class="ph-en">The offer the customer sees</div>
+  <p class="lead">عرض أقوى = نسبة تحويل أعلى = إعلانات أرخص. الناس ما بتشتريش مميزات، بتشتري تحوّل ونتيجة. وبعدها ضيف الاستعجال والندرة وعكس المخاطرة — من غيرهم الناس هتقول "بعدين".</p>
+  <div class="grid3">
+    <div class="card"><div class="lbl">Incentive</div><h4>حافز يخلّيه يحس إنه كسبان</h4><ul class="dots"><li>خصم على أول طلب</li><li>شحن مجاني فوق مبلغ معين</li><li>اشتري ١ وخد التاني</li><li>هدية مجانية (ميدالية، إسوارة، ستيكر) لو طلب دلوقتي</li><li>باندل (طقم) بسعر أقل</li></ul></div>
+    <div class="card"><div class="lbl">Urgency &amp; scarcity</div><h4>استعجال وندرة</h4><ul class="dots"><li>نظام Drops: كميات محدودة بدل ما المنتجات متاحة طول الوقت</li><li>عرض لمدة محددة (٤٨ ساعة)</li><li>Early access لقائمة الإيميل/الواتساب بس</li><li>"آخر ٢٠ قطعة"</li></ul></div>
+    <div class="card"><div class="lbl">Risk reversal</div><h4>شيل الخوف</h4><ul class="dots"><li>استبدال/إرجاع سهل ومكتوب بوضوح</li><li>الدفع عند الاستلام أو تمارا/تابي</li><li>ريفيوز وصور عملاء حقيقيين</li><li>دليل مقاسات واضح</li></ul></div>
+  </div>
+  <div class="form two" style="margin-top:16px">
+    <div class="f"><label>المنتج / الكولكشن الأساسي اللي هنركّز عليه</label><input data-k="heroProduct"></div>
+    <div class="f"><label>العرض المكتوب (اللي هيظهر في الإعلان)</label><input data-k="offerLine"></div>
+    <div class="f full"><label>التحوّل اللي بنبيعه (الإحساس / الهوية — مش القماش)</label><textarea data-k="transformation"></textarea></div>
+  </div>
+  <ul class="check">
+    <li><input type="checkbox"><span>اخترت منتج/كولكشن واحد كبداية (أعلى هامش + أسهل في البيع + أكتر طلب)</span></li>
+    <li><input type="checkbox"><span>العرض فيه حافز + استعجال + عكس مخاطرة</span></li>
+    <li><input type="checkbox"><span>العرض مكتوب في صفحة المنتج نفسها مش في الإعلان بس</span></li>
+  </ul>
+</section>
+
+<!-- ========= 05 ========= -->
+<section class="phase" id="p5" data-title="الأهداف والأرقام" data-grp="STRATEGY">
+  <div class="ph-head"><span class="ph-num">05</span><h2>الأهداف — ابدأ من النهاية وارجع لورا</h2></div>
+  <div class="ph-en">Reverse-engineer the goal · Deal math</div>
+  <p class="lead">الهدف النهائي دايمًا بسيط: زيادة في المبيعات. بعد كده ارجع بالعكس: كام طلب محتاجين؟ يعني كام زيارة؟ يعني كام صرف؟ كده يبقى عندك نجم شمال واضح بدل ما تعمل تسويق عشان التسويق.</p>
+  <h3>حاسبة الهدف <small>GOAL CALCULATOR</small></h3>
+  <div class="form">
+    <div class="f"><label>المبيعات الإضافية المستهدفة شهريًا (ريال)</label><input type="number" data-k="gRev" placeholder="20000"></div>
+    <div class="f"><label>متوسط قيمة الطلب AOV</label><input type="number" data-k="gAov" placeholder="180"></div>
+    <div class="f"><label>نسبة تحويل المتجر المتوقعة %</label><input type="number" step="0.1" data-k="gCr" placeholder="1.5"></div>
+    <div class="f"><label>تكلفة النقرة المتوقعة CPC (ريال)</label><input type="number" step="0.01" data-k="gCpc" placeholder="1.2"></div>
+  </div>
+  <div class="out" id="goalOut"></div>
+
+  <h3>حاسبة الاتفاق <small>YOUR % DEAL</small></h3>
+  <p style="color:var(--mu)">نموذجك: تجربة مجانية، بعدها نسبة من المبيعات <b>الإضافية</b> فوق الـ Baseline (مرحلة ٢). الطرق التانية الموجودة في السوق: مبلغ شهري ثابت مقدّم (Retainer)، نسبة من الإيراد كله (~١٠٪ للإيكوم)، نسبة من صرف الإعلانات، أو سعر لكل Lead.</p>
+  <div class="form">
+    <div class="f"><label>مبيعات الشهر الحالي (ريال)</label><input type="number" data-k="dRev"></div>
+    <div class="f"><label>الـ Baseline (من مرحلة ٢)</label><input type="number" data-k="dBase"></div>
+    <div class="f"><label>نسبتك %</label><input type="number" data-k="dPct" placeholder="15"></div>
+  </div>
+  <div class="out" id="dealOut"></div>
+  <ul class="check">
+    <li><input type="checkbox"><span>اتفقنا على الـ Baseline مكتوب (رقم + مصدره) قبل ما نبدأ</span></li>
+    <li><input type="checkbox"><span>مدة التجربة ومعيار النجاح مكتوبين (مثلًا ٧–١٤ يوم، هدف ROAS أو عدد طلبات)</span></li>
+    <li><input type="checkbox"><span>اتفاق مكتوب: مين بيعمل إيه (أنا: الإعلانات والتقارير · هو: المحتوى، المخزون، الشحن، الرد على العملاء)</span></li>
+    <li><input type="checkbox"><span>ما وعدتش بضمان نتائج — لأن جزء من النتيجة على العميل نفسه</span></li>
+  </ul>
+</section>
+
+<!-- ========= 06 ========= -->
+<section class="phase" id="p6" data-title="التجهيز التقني" data-grp="EXECUTION">
+  <div class="ph-head"><span class="ph-num">06</span><h2>التجهيز التقني — الوصول والبكسل والدفع</h2></div>
+  <div class="ph-en">Business portfolio · Assets · Dataset · Payment</div>
+  <p class="lead">من غير ما تطلب باسورد ولا بيانات بطاقة أبدًا. سجّل فيديو قصير (Loom) يشرح للعميل يعمل الخطوات بنفسه وابعته له — كده تحافظ على الثقة.</p>
+  <ul class="check">
+    <li><input type="checkbox"><span>العميل عمل لك Invite على الـ Business Portfolio (Business Manager) من Business Settings → People → Invite، بـ <b>Full control</b></span></li>
+    <li><input type="checkbox"><span>إدّاني صلاحية كاملة على كل الـ Assets: Ad account · Facebook Page · Instagram account · Dataset (Pixel)</span></li>
+    <li><input type="checkbox"><span>صفحة فيسبوك وحساب إنستغرام مربوطين بالـ Business Portfolio</span></li>
+    <li><input type="checkbox"><span>العميل ضاف وسيلة الدفع بنفسه على الـ Ad account (بطاقة) — الإعلانات دايمًا على حسابه</span></li>
+    <li><input type="checkbox"><span>قلت للعميل يكلّم البنك ويخلّيهم يسمحوا بعمليات فيسبوك/ميتا <em>في الأول ميتا بتسحب مبالغ صغيرة كتير في اليوم، والبنك ممكن يفتكرها احتيال ويوقفها.</em></span></li>
+    <li><input type="checkbox"><span>عملت Dataset وربطته بالمتجر بالـ Partner integration (Shopify: Sales channels → Facebook &amp; Instagram · سلة/زد: من إعدادات الربط/التطبيقات) — أو يدوي بلصق الكود في الـ Header</span></li>
+    <li><input type="checkbox"><span>اتأكدت إن رقم الـ Dataset ID في المتجر هو نفسه اللي في Events Manager</span></li>
+    <li><input type="checkbox"><span>عملت طلب تجريبي واتأكدت إن أحداث ViewContent · AddToCart · InitiateCheckout · Purchase بتوصل</span></li>
+    <li><input type="checkbox"><span>Conversions API (CAPI) شغّال لو المنصة بتدعمه</span></li>
+    <li><input type="checkbox"><span>نفس الشيء على TikTok Ads و Snapchat Ads لو هنشتغل عليهم (Pixel + وصول)</span></li>
+  </ul>
+  <div class="form two"><div class="f"><label>Ad account ID</label><input data-k="adId" class="ltr"></div><div class="f"><label>Dataset / Pixel ID</label><input data-k="pixId" class="ltr"></div></div>
+</section>
+
+<!-- ========= 07 ========= -->
+<section class="phase" id="p7" data-title="الكريتيف والمحتوى" data-grp="EXECUTION">
+  <div class="ph-head"><span class="ph-num">07</span><h2>الكريتيف والمحتوى</h2></div>
+  <div class="ph-en">Ad creatives · Organic content system</div>
+  <p class="lead">٣ حاجات لازم يكونوا مضبوطين قبل ما تصرف ريال، وإلا الإعلانات هتحرق فلوس: <b>المحتوى</b> (جذاب ويوقف السكرول)، <b>المنتج</b> (مميز ومستاهل)، <b>العرض</b> (مرحلة ٤).</p>
+
+  <h3>كريتيف الإعلانات <small>AD CREATIVES</small></h3>
+  <div class="grid2">
+    <div class="card"><div class="lbl">Who makes it</div><h4>مين يعمل الكريتيف؟</h4><ul class="dots"><li>الأساس: العميل بيوفّر المحتوى</li><li>أو أنت تعمله كـ Upsell (UGC · AI static/video ads) — ده من خدماتك</li><li>أو مع جرافيك ديزاينر / قوالب Canva</li></ul></div>
+    <div class="card"><div class="lbl">Test matrix</div><h4>اختبر أكتر من زاوية</h4><ul class="dots"><li>٣–٥ كريتيف مختلفين في الفكرة (مش نفس الفيديو بلون تاني)</li><li>UGC · Lifestyle · منتج على الجسم · قبل/بعد · Founder</li><li>كذا Primary text وميتا يختبرهم</li><li>الـ Hook في أول ثانيتين</li></ul></div>
+  </div>
+
+  <h3>نظام المحتوى العضوي <small>70 / 30 · 4 PILLARS</small></h3>
+  <p style="color:var(--mu)">أغلب البراندات بتنزّل صور منتجات + Lifestyle + تريندات، وصفحتهم بتبقى كتالوج ممل. القاعدة: <b>٧٠٪ قيمة تبني الهوية · ٣٠٪ عرض منتجات</b>.</p>
+  <div class="grid2">
+    <div class="card"><div class="lbl">Pillar 1</div><h4>البناء على الملأ (Building in public)</h4><p>"اليوم X من بناء البراند" — رحلة المؤسس، المشاكل وحلها، التحضير للدروب. الناس بتحس إنها جزء من الرحلة فبتدعمها.</p></div>
+    <div class="card"><div class="lbl">Pillar 2</div><h4>محتوى تعليمي</h4><p>إزاي بنعمل القطعة، التصميم، الخامات، العملية. لما الناس تتعلم منك تثق فيك، ولما تثق تشتري — حتى لو المشاهدات أقل.</p></div>
+    <div class="card"><div class="lbl">Pillar 3</div><h4>أسلوب الحياة</h4><p>اعرض الثقافة والهوية اللي البراند بيمثّلها. الناس مش بتشتري الهودي، بتشتري الـ Mindset. لازم يكون حقيقي — النسخ من براندات تانية بيبان تمثيل.</p></div>
+    <div class="card"><div class="lbl">Pillar 4</div><h4>المجتمع (Community)</h4><p>مش مجرد ريبوست لعملاء لابسين المنتج: إيفنتات، بوب أب، كاستينج من المتابعين، رأيهم في التصميمات. الهدف إن كل متابع يقول "عايز أكون الجاي".</p></div>
+  </div>
+  <div class="rule"><b>SEARCH EVERYWHERE</b>الناس بتدوّر في جوجل وتيك توك ويوتيوب وريديت وبتسأل ChatGPT. اعمل محتوى على شكل "إجابة" لأسئلة العميل الحقيقية (استخدم answerthepublic.com لمعرفة الأسئلة). الفيديو بيتظهر في نتايج الـ AI أكتر من أي حاجة.</div>
+  <div class="rule warn"><b>PLATFORM</b>ابدأ بمنصة واحدة أو اتنين بالكتير حسب العميل المثالي: أقل من ٣٥ سنة ← إنستغرام / تيك توك / سناب. فوق ٤٠ أو محلي ← فيسبوك. B2B ← لينكدإن. يوتيوب لكل الأعمار وأصول طويلة المدى.</div>
+  <ul class="check">
+    <li><input type="checkbox"><span>عندي ٣–٥ كريتيف جاهزين للاختبار</span></li>
+    <li><input type="checkbox"><span>اتفقت مع العميل على خطة محتوى أسبوعية بالـ ٤ أعمدة (ثبات أهم من كثافة)</span></li>
+    <li><input type="checkbox"><span>الصفحة مبقتش كتالوج — فيها قيمة وهوية</span></li>
+    <li><input type="checkbox"><span>اخترت المنصة الأساسية حسب مكان العميل المثالي</span></li>
+  </ul>
+  <div class="form two"><div class="f full"><label>أفكار الكريتيف / الهوكس</label><textarea data-k="creativeIdeas"></textarea></div></div>
+</section>
+
+<!-- ========= 08 ========= -->
+<section class="phase" id="p8" data-title="إطلاق الحملات" data-grp="EXECUTION">
+  <div class="ph-head"><span class="ph-num">08</span><h2>إطلاق الحملات</h2></div>
+  <div class="ph-en">Campaign → Ad set → Ad</div>
+  <p class="lead">ابدأ بصرف صغير، ولما النتايج تبان ابدأ تكبّر الميزانية. الإثبات الأول، بعدين التوسيع.</p>
+  <h3>أنواع الحملات <small>CAMPAIGN TYPES</small></h3>
+  <table class="t">
+    <tr><th>النوع</th><th>يعني إيه</th><th>إمتى</th></tr>
+    <tr><td>Cold conversions</td><td>جمهور بارد، ميتا بتختار مين يشوف الإعلان (Broad / Advantage+ audience)</td><td>البداية دايمًا</td></tr>
+    <tr><td>Interest stack</td><td>نفس الفكرة بس بتحدد اهتمامات معينة</td><td>اختبار مقابل الـ Broad</td></tr>
+    <tr><td>Retargeting</td><td>اللي تفاعلوا أو زاروا أو حطّوا في السلة</td><td>لما يبقى فيه زيارات كفاية</td></tr>
+    <tr><td>Lookalike</td><td>جمهور شبه المشترين (مثلًا مشترين آخر ٣٠ يوم)</td><td>لما يبقى فيه داتا مشترين</td></tr>
+    <tr><td>CBO / Advantage+ campaign budget</td><td>الميزانية على مستوى الحملة وميتا بتوزعها</td><td>التوسيع بعد ما تلاقي الرابحين</td></tr>
+  </table>
+  <h3>حاسبة الميزانية <small>BUDGET PER CREATIVE</small></h3>
+  <p style="color:var(--mu)">لو الميزانية صغيرة ومتقسّمة على كريتيف كتير، كل واحد هياخد صرف قليل وهتاخد وقت طويل لحد ما تعرف الرابح. القاعدة: تقريبًا ٢٠–٧٥ ريال يوميًا لكل كريتيف.</p>
+  <div class="form"><div class="f"><label>عدد الكريتيف</label><input type="number" data-k="bN" placeholder="4"></div><div class="f"><label>ريال لكل كريتيف يوميًا</label><input type="number" data-k="bPer" placeholder="40"></div></div>
+  <div class="out" id="budOut"></div>
+  <h3>خطوات الإطلاق <small>LAUNCH CHECKLIST</small></h3>
+  <ul class="check">
+    <li><input type="checkbox"><span>Campaign: الهدف Sales (للإيكوم) — Leads لو خدمات، Awareness/Engagement لو الهدف وصول</span></li>
+    <li><input type="checkbox"><span>تسمية منظمة: <span class="ltr">Brand / Cold / Sales / تاريخ</span></span></li>
+    <li><input type="checkbox"><span>Ad set: مكان التحويل = الموقع + اختيار الـ Dataset + Purchase كحدث</span></li>
+    <li><input type="checkbox"><span>الجمهور: الدولة/المدن اللي بيشحن لها + السن المنطقي للعميل المثالي (فكّر من منظور العميل)</span></li>
+    <li><input type="checkbox"><span>Placements: Advantage+ لو البراند ينفع على فيسبوك وإنستغرام، أو المنصة اللي العميل عليها بس</span></li>
+    <li><input type="checkbox"><span>Ad: ربطت صفحة فيسبوك وحساب إنستغرام الصح</span></li>
+    <li><input type="checkbox"><span>الكوبي: أكتر من Primary text، العرض في أول سطر، Headline واضح</span></li>
+    <li><input type="checkbox"><span>CTA مناسب (Shop now) + الرابط بيودّي لصفحة المنتج مش الصفحة الرئيسية</span></li>
+    <li><input type="checkbox"><span>راجعت الـ Preview على الموبايل قبل Publish</span></li>
+    <li><input type="checkbox"><span>ما لمستش الحملة أول ٤٨–٧٢ ساعة (فترة التعلّم)</span></li>
+  </ul>
+  <div class="rule bad"><b>SCALING RULE</b>ما تكبّرش الميزانية غير لما يكون عندك إثبات (Proof of concept). زوّد تدريجيًا، وكرر اللي شغّال: كريتيف رابح ← نسخ جديدة منه بنفس الفكرة.</div>
+</section>
+
+<!-- ========= 09 ========= -->
+<section class="phase" id="p9" data-title="القمع والإيميل والمجتمع" data-grp="EXECUTION">
+  <div class="ph-head"><span class="ph-num">09</span><h2>القمع — حوّل الزوار لعملاء والعملاء لمعجبين</h2></div>
+  <div class="ph-en">Funnel · Email / SMS / WhatsApp · Community bridge</div>
+  <p class="lead">الصفحة الرئيسية مش فانل — هي "طبق" الزوار بيتبعزقوا عليه ويمشوا، وأغلب اللي بيمشي ما بيرجعش. الفانل بياخد الغريب ← يخلّيه يثق ← يشتري ← يرجع ويجيب صحابه.</p>
+  <div class="grid2">
+    <div class="card"><div class="lbl">Simple funnel</div><h4>فانل بسيط بيشتغل دايمًا</h4><ul class="dots"><li>إعلان/محتوى ← صفحة مركّزة (منتج أو لاندنج)</li><li>اللي ما اشتراش: نجمع إيميله/رقمه مقابل حاجة (خصم أول طلب، Early access)</li><li>رسائل ترحيب ٣–٥ بتعرّف بالبراند وبتقدّم العرض</li><li>بعد الشراء: إسعاد، طلب ريفيو، إحالة، شراء تاني</li></ul></div>
+    <div class="card"><div class="lbl">Owned audience</div><h4>القائمة ملكك</h4><ul class="dots"><li>الوصول في السوشال ممكن يختفي في يوم، القائمة لأ</li><li>مشترك الإيميل/SMS بيحوّل ١٠–٢٠ ضعف المتابع</li><li>ابعت ١–٣ مرات في الأسبوع على الأقل — مرة في الشهر = هينساك</li><li>في السعودية: واتساب وبرودكاست إنستغرام قوي جدًا</li></ul></div>
+  </div>
+  <div class="rule"><b>BUILD IT BACKWARDS</b>ابدأ من آخر خطوة: عايزه يعمل إيه؟ (يشتري). قبلها لازم يزور صفحة المنتج. قبلها يضغط على رابط. جاي منين الرابط؟ … وبعد ما ترسمه دوّر على "التسريبات": زيارات كتير ومفيش سلة = مشكلة صفحة المنتج. سلة كتير ومفيش شراء = مشكلة شحن/سعر/دفع. أي تحسين صغير في كل مرحلة بيتضاعف.</div>
+  <ul class="check">
+    <li><input type="checkbox"><span>الإعلانات بتودّي على صفحة منتج/لاندنج مش الصفحة الرئيسية</span></li>
+    <li><input type="checkbox"><span>فيه Pop-up أو صفحة لجمع الإيميل/الرقم مقابل حافز</span></li>
+    <li><input type="checkbox"><span>رسائل الترحيب (٣–٥) جاهزة ومتفعلة</span></li>
+    <li><input type="checkbox"><span>رسائل السلة المتروكة متفعلة</span></li>
+    <li><input type="checkbox"><span>جدول إرسال ثابت (١–٣ في الأسبوع)</span></li>
+    <li><input type="checkbox"><span>فيه "جسر مجتمع": قناة برودكاست / جروب / ردود DMs بنظام</span></li>
+    <li><input type="checkbox"><span>لو ينفع: نظام Drops محدودة بدل منتجات متاحة طول الوقت</span></li>
+    <li><input type="checkbox"><span>المحتوى + العرض + الإعلان كلهم بيتكلموا عن نفس المشكلة/الهوية (Alignment)</span></li>
+  </ul>
+</section>
+
+<!-- ========= 10 ========= -->
+<section class="phase" id="p10" data-title="القياس والتقارير" data-grp="GROWTH">
+  <div class="ph-head"><span class="ph-num">10</span><h2>القياس — الأرقام اللي بتدفع الفواتير</h2></div>
+  <div class="ph-en">Metrics that matter · Weekly report</div>
+  <p class="lead">المتابعين واللايكات أرقام غرور — ما بتدفعش فواتير. ١٠ آلاف متابع متفاعلين أحسن من ١٠٠ ألف مش مهتمين.</p>
+  <table class="t">
+    <tr><th>المقياس</th><th>بيقولك إيه</th><th>بيتراجع كل</th></tr>
+    <tr><td>المبيعات الإضافية فوق الـ Baseline</td><td>ده اللي بتتحاسب عليه</td><td>أسبوع</td></tr>
+    <tr><td>ROAS / CPA (تكلفة الطلب)</td><td>الإعلانات مربحة ولا لأ</td><td>يوم</td></tr>
+    <tr><td>CTR · CPC · CPM</td><td>الكريتيف بيوقف السكرول ولا لأ</td><td>يوم</td></tr>
+    <tr><td>نسبة التحويل + إضافة للسلة</td><td>المتجر والعرض بيقنعوا ولا لأ</td><td>أسبوع</td></tr>
+    <tr><td>AOV (متوسط قيمة الطلب)</td><td>العميل شايف قيمة أكتر ولا أقل</td><td>أسبوع</td></tr>
+    <tr><td>مشتركين إيميل/SMS جدد شهريًا</td><td>بتبني أصل ملكك ولا لأ</td><td>شهر</td></tr>
+    <tr><td>Repeat rate / CLV</td><td>العملاء بيرجعوا يشتروا؟ قيمة العميل على مدار حياته</td><td>شهر</td></tr>
+    <tr><td>تفاعل المجتمع الحقيقي</td><td>ردود، مشاركات، حضور، UGC — مش لايكات</td><td>شهر</td></tr>
+  </table>
+  <div class="rule warn"><b>PATIENCE</b>ما تحكمش على فانل أو صفحة قبل حوالي ١٠٠٠ زيارة/نقرة. ولو حاجة شغّالة ما تغيّرهاش عشان الشكل.</div>
+
+  <h3>تقرير الحملات <small>EDITABLE · CLICK ANY CELL</small></h3>
+  <div class="rep" id="rep">
+    <div class="ttl" id="repTitle">BRAND — CAMPAIGNS THIS WEEK</div>
+    <table>
+      <colgroup><col class="w1"><col class="w2"><col class="w3"><col class="w4"><col class="w5"><col class="w6"><col class="w7"></colgroup>
+      <thead><tr><th>Campaign</th><th class="c">Objective</th><th class="r">Spend<span class="lg"> (SAR)</span></th><th class="r">Results</th><th class="r">CPR</th><th class="r">CTR</th><th class="c"></th></tr></thead>
+      <tbody id="repBody"></tbody>
+    </table>
+    <div class="acts"><button class="ob" id="dupTop">Duplicate top campaign ↗</button><button class="ob" id="newCamp">Create new campaign</button></div>
+  </div>
+  <ul class="check">
+    <li><input type="checkbox"><span>بعت تقرير يومي قصير (واتساب: الصرف · الطلبات · ROAS · ملاحظة)</span></li>
+    <li><input type="checkbox"><span>بعت تقرير أسبوعي: إيه اللي اشتغل، إيه اللي وقفته، الخطوة الجاية</span></li>
+    <li><input type="checkbox"><span>بشرح الأرقام بلغة بسيطة (مش بس سكرين شوت)</span></li>
+  </ul>
+</section>
+
+<!-- ========= 11 ========= -->
+<section class="phase" id="p11" data-title="الاحتفاظ بالعميل" data-grp="GROWTH">
+  <div class="ph-head"><span class="ph-num">11</span><h2>الاحتفاظ بالعميل — اقفل الخرم اللي في الجردل</h2></div>
+  <div class="ph-en">Quick win · Retention · Referrals</div>
+  <p class="lead">لو بتخسر عملاء كل شهر، كل مجهود الجلب بيضيع. أسرع حل: نتيجة سريعة في أول ٤٨ ساعة – ٧ أيام تخلّي العميل يحس إن قراره كان صح.</p>
+  <ul class="check">
+    <li><input type="checkbox"><span>حددت "مكسب سريع" أقدّمه أول أسبوع (إصلاح صفحة المنتج، عرض أقوى، أول مبيعات من الإعلانات، Audit مكتوب)</span></li>
+    <li><input type="checkbox"><span>برد بسرعة دايمًا — السرعة نفسها جزء من الخدمة</span></li>
+    <li><input type="checkbox"><span>بعمل مكالمة/رسالة أسبوعية: نتايج + خطة الأسبوع الجاي</span></li>
+    <li><input type="checkbox"><span>اقترحت Upsell منطقي: كريتيف UGC، إعلانات AI، منصة إعلانية جديدة (تيك توك/سناب)، أتمتة</span></li>
+    <li><input type="checkbox"><span>بعد أول نتيجة حقيقية: طلبت Testimonial وعملت Case study (بإذنه)</span></li>
+    <li><input type="checkbox"><span>طلبت إحالة: "تعرف حد محتاج نفس الشيء؟" + حافز (خصم من نسبة الشهر الجاي)</span></li>
+    <li><input type="checkbox"><span>بتابع أي إشارة إن العميل ممكن يمشي (ردود أبطأ، شكوى، أرقام نازلة) وأتصرف بدري</span></li>
+  </ul>
+  <div class="form two"><div class="f full"><label>ملاحظات العلاقة مع العميل (أسلوبه، اللي بيحبه، اللي بيضايقه)</label><textarea data-k="relNotes"></textarea></div></div>
+</section>
+
+<!-- ========= 12 ========= -->
+<section class="phase" id="p12" data-title="التوسّع والنظام" data-grp="GROWTH">
+  <div class="ph-head"><span class="ph-num">12</span><h2>التوسّع — كبّر البراند وكبّر شغلك</h2></div>
+  <div class="ph-en">Scale the brand · Systemize UPSCALE</div>
+  <div class="grid2">
+    <div class="card"><div class="lbl">For the brand</div><h4>توسيع البراند</h4><ul class="dots"><li>زوّد ميزانية الحملات الرابحة تدريجيًا</li><li>كريتيف جديد بنفس زاوية الرابح</li><li>Lookalike من المشترين + Retargeting</li><li>منصة تانية (تيك توك/سناب) بنفس الرسالة</li><li>رفع الـ AOV: باندلز، Upsell في السلة</li><li>Drops ومناسبات (رمضان، العيد، اليوم الوطني، الجمعة البيضاء)</li></ul></div>
+    <div class="card"><div class="lbl">For you</div><h4>توسيع UPSCALE</h4><ul class="dots"><li>سجّل نفسك وأنت بتعمل كل حاجة ← اعمل منها دليل خطوات ← جدول أسبوعي ← شيكليست يومي ٧–١٠ مهام. كده أي حد يقدر يمسك الشغل.</li><li>احجز ١٠–١٥ ساعة في الأسبوع للحاجات اللي بتجيب فلوس (Outreach ومكالمات)</li><li>دوّر على "عنق الزجاجة" — الحاجة الوحيدة اللي معطّلة كل حاجة — وركّز عليها</li><li>نفس الاستراتيجية الرابحة ← طبّقها على عملاء تانيين في نفس النيش</li><li>ارفع أسعارك لما العملاء يبدأوا ييجوا لك لوحدهم ويبقى عندك نتايج</li></ul></div>
+  </div>
+  <ul class="check">
+    <li><input type="checkbox"><span>كتبت اللي اتعلمته من العميل ده (إيه نجح، إيه فشل) عشان أكرره</span></li>
+    <li><input type="checkbox"><span>اتحولت النتايج لـ Case study على حساب UPSCALE</span></li>
+    <li><input type="checkbox"><span>اتفقنا على النسبة النهائية/تحديثها حسب حجم البراند</span></li>
+    <li><input type="checkbox"><span>البراند بقى ظاهر في كل مكان بيدوّر فيه العميل (جوجل، تيك توك، الـ AI) برسالة واحدة</span></li>
+  </ul>
+  <div class="form two"><div class="f full"><label>دروس العميل ده</label><textarea data-k="lessons"></textarea></div></div>
+</section>
+
+<!-- ========= APPENDIX ========= -->
+<section class="phase" id="p13" data-title="ملحق: سكربتات وأسئلة" data-grp="APPENDIX">
+  <div class="ph-head"><span class="ph-num">A</span><h2>ملحق — سكربتات وإجابات جاهزة</h2></div>
+  <div class="ph-en">Scripts · FAQ</div>
+  <h3>رسالة إنستغرام (للبراندات أونلاين) <small>SOFT DM</small></h3>
+  <p style="color:var(--mu)">بروفايلك لازم يكون نضيف قبل ما تبعت. اتفاعل مع محتواهم الأول. قصير، عادي، واثق — ما تنسخش إيميل وتحطه في DM. الهدف: كام رسالة رايحة جاية ← مكالمة.</p>
+  <div class="script"><span class="who">MESSAGE 1 — OPENER</span>هلا، شفت الـ [اسم المنتج] عندكم — بصراحة التصميم قوي. فكّرتوا تنزّلوا منه لون [لون]؟</div>
+  <div class="script"><span class="who">MESSAGE 2 — BRIDGE</span>شفت إعلاناتكم كمان، كيف أداءها معاكم الفترة دي؟</div>
+  <div class="script"><span class="who">MESSAGE 3 — SOFT PITCH</span>أنا أشتغل على إعلانات Meta وتيك توك لبراندات الملابس. أقدر أشغّل لكم تجربة ٧ أيام بدون أي رسوم مني — لو جبت نتيجة نكمل بنسبة من المبيعات الزيادة بس. يناسبك نتكلم ١٠ دقايق؟</div>
+  <h3>مكالمة باردة (للخدمات المحلية) <small>COLD CALL FRAMEWORK</small></h3>
+  <div class="script"><span class="who">FRAMEWORK, NOT A SCRIPT</span>هلا، معاك [اسمه]؟ … تمام، باخد من وقتك ثواني. أنا آدم، أساعد أنشطة زيكم تجيب عملاء أكتر من المنطقة عن طريق إعلانات موجّهة. يهمك الموضوع؟
+← لو أيوه: نحدد وقت مكالمة/مقابلة نشرح فيها. ما تبيعش في المكالمة الباردة.
+← لو لأ: شكرًا، والرقم اللي بعده.</div>
+  <h3>إيميل بارد <small>COLD EMAIL</small></h3>
+  <div class="script"><span class="who">LEAD WITH VALUE</span>شخصي لكل براند (مش رسالة واحدة لكله). ابدأ بقيمة: ملاحظة محددة عن متجرهم، أو فيديو قصير (Loom) دقيقتين بتشرح ٣ فرص، أو PDF فيه أفكار، أو نتيجة لعميل في نفس المجال. الهدف الوحيد: حجز مكالمة.</div>
+  <h3>أسئلة العميل <small>FAQ</small></h3>
+  <table class="t">
+    <tr><td>مين بيدفع الإعلانات؟</td><td>العميل دايمًا، من حسابه وبطاقته.</td></tr>
+    <tr><td>تضمن لي نتايج؟</td><td>لا ضمان مطلق — جزء من النتيجة على المنتج والمحتوى والمخزون. البديل: تجربة مجانية بدون رسوم، يعني المخاطرة عليّ أنا.</td></tr>
+    <tr><td>مين يعمل الكريتيف؟</td><td>أنت بتوفّر المحتوى، أو أعمله أنا كخدمة إضافية (UGC / AI ads).</td></tr>
+    <tr><td>لو حملة خسرت؟</td><td>بنبدأ بصرف قليل عشان كده، ونكبّر بس لما النتايج تبان.</td></tr>
+    <tr><td>أمتى أشوف نتيجة؟</td><td>أول بيانات في ٣–٧ أيام، صورة واضحة بعد ~١٠٠٠ زيارة، استقرار في ٤–٦ أسابيع.</td></tr>
+    <tr><td>لازم يكون عندي متابعين كتير؟</td><td>لا. الإعلانات بتوصل لناس جديدة، والمهم إن الحساب نضيف وفيه ثقة.</td></tr>
+  </table>
+</section>
+
+<footer>UPSCALE · CLIENT PLAYBOOK · SAVED LOCALLY IN THIS BROWSER — USE EXPORT TO BACK UP</footer>
+</main>
+</div>
+
+<script>
+(function(){
+const LS='upscale_playbook_v1';
+let db; try{db=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!db||!db.clients){db={cur:'c1',clients:{c1:{name:'عميل ١',data:{},checks:{},report:null}}}}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){}};
+const C=()=>db.clients[db.cur];
+
+// ids for checks
+const sections=[...document.querySelectorAll('section.phase')];
+sections.forEach(s=>s.querySelectorAll('.check input').forEach((c,i)=>c.dataset.id=s.id+'_'+i));
+
+// nav
+const nav=document.getElementById('nav'); let lastGrp='';
+sections.forEach((s,i)=>{
+  if(s.dataset.grp!==lastGrp){const g=document.createElement('div');g.className='grp';g.textContent=s.dataset.grp;nav.appendChild(g);lastGrp=s.dataset.grp;}
+  const a=document.createElement('a');a.href='#'+s.id;a.dataset.sec=s.id;
+  const n=document.createElement('span');n.className='n';n.textContent=s.querySelector('.ph-num').textContent;
+  const t=document.createElement('span');t.textContent=s.dataset.title;
+  const p=document.createElement('span');p.className='p';
+  a.append(n,t,p);nav.appendChild(a);
+});
+
+function num(k){const v=parseFloat(C().data[k]);return isNaN(v)?null:v}
+const fmt=(v,d=0)=>v==null||!isFinite(v)?'—':v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0});
+function outs(id,items){const el=document.getElementById(id);el.textContent='';items.forEach(([l,v])=>{const d=document.createElement('div');const s=document.createElement('small');s.textContent=l;const b=document.createElement('b');b.textContent=v;d.append(s,b);el.appendChild(d)})}
+
+function calc(){
+  const r=num('baseRev'),o=num('baseOrders'),sp=num('baseSpend'),vis=num('baseVisits');
+  outs('auditOut',[['AOV (calc)',o?fmt(r/o)+' SAR':'—'],['CONV. RATE (calc)',vis&&o?fmt(o/vis*100,2)+'%':'—'],['ROAS (calc)',sp&&r?fmt(r/sp,2)+'x':'—'],['CPA (calc)',sp&&o?fmt(sp/o)+' SAR':'—']]);
+  const gR=num('gRev'),gA=num('gAov'),gC=num('gCr'),gP=num('gCpc');
+  const ord=gR&&gA?gR/gA:null, vis2=ord&&gC?ord/(gC/100):null, spend=vis2&&gP?vis2*gP:null;
+  outs('goalOut',[['ORDERS NEEDED',fmt(ord)],['VISITS NEEDED',fmt(vis2)],['AD SPEND / MONTH',spend?fmt(spend)+' SAR':'—'],['ROAS AT THAT SPEND',spend?fmt(gR/spend,2)+'x':'—']]);
+  const dR=num('dRev'),dB=num('dBase')??num('baseRev'),dP=num('dPct')??15;
+  const extra=dR!=null&&dB!=null?Math.max(0,dR-dB):null;
+  outs('dealOut',[['BASELINE',dB!=null?fmt(dB)+' SAR':'—'],['EXTRA SALES',extra!=null?fmt(extra)+' SAR':'—'],['YOUR %',fmt(dP)+'%'],['YOUR FEE',extra!=null?fmt(extra*dP/100)+' SAR':'—']]);
+  const bN=num('bN'),bP=num('bPer');
+  outs('budOut',[['DAILY BUDGET',bN&&bP?fmt(bN*bP)+' SAR':'—'],['WEEKLY',bN&&bP?fmt(bN*bP*7)+' SAR':'—'],['MONTHLY',bN&&bP?fmt(bN*bP*30)+' SAR':'—'],['PER CREATIVE / WEEK',bP?fmt(bP*7)+' SAR':'—']]);
+}
+
+function progress(){
+  let tot=0,done=0;
+  sections.forEach(s=>{const cs=[...s.querySelectorAll('.check input')];const d=cs.filter(c=>c.checked).length;tot+=cs.length;done+=d;
+    const p=nav.querySelector(`a[data-sec="${s.id}"] .p`);p.textContent=cs.length?d+'/'+cs.length:'';p.classList.toggle('done',cs.length&&d===cs.length);});
+  const pc=tot?Math.round(done/tot*100):0;document.getElementById('totTxt').textContent=pc+'% مكتمل · '+C().name;document.getElementById('totBar').style.width=pc+'%';
+  const q=[...document.querySelectorAll('[data-score="q"] input')].filter(c=>c.checked).length;
+  const qs=document.getElementById('qScore');qs.textContent='';const b=document.createElement('b');b.textContent=q+'/10';qs.append('النتيجة: ',b,' — '+(q>=8?'براند ممتاز، ابدأ فورًا':q>=6?'كويس، ابدأ وصلّح النواقص في أول أسبوع':q>=4?'في مخاطرة — ابدأ بس لو محتاج خبرة/Case study':'ارفض أو أجّل'));
+}
+
+// report
+const defRows=[['Cold — Hero product','Sales','0','0','2.1%'],['Retargeting — ATC 14d','Sales','0','0','1.4%']];
+function repRows(){return C().report||defRows.map(r=>r.slice())}
+function renderRep(){
+  const body=document.getElementById('repBody');body.textContent='';
+  document.getElementById('repTitle').textContent=((C().data.brand||C().name)+' — campaigns this week').toUpperCase();
+  repRows().forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const mk=(cls,txt,edit,idx)=>{const td=document.createElement('td');if(cls)td.className=cls;td.textContent=txt;if(edit){td.contentEditable='true';td.dataset.i=i;td.dataset.c=idx}return td};
+    const t0=mk('', '',false);const dot=document.createElement('span');dot.className='dot';const nm=document.createElement('span');nm.contentEditable='true';nm.dataset.i=i;nm.dataset.c=0;nm.textContent=r[0];nm.style.outline='none';t0.append(dot,nm);
+    const t1=mk('c','',false);const bd=document.createElement('span');bd.className='badge';bd.contentEditable='true';bd.dataset.i=i;bd.dataset.c=1;bd.textContent=r[1];bd.style.outline='none';t1.appendChild(bd);
+    const t2=mk('r',r[2],true,2);const t3=mk('r res',r[3],true,3);
+    const sp=parseFloat(r[2]),rs=parseFloat(r[3]);const t4=mk('r',rs>0?(sp/rs).toFixed(2):'—',false);
+    const t5=mk('r',r[4],true,4);
+    const t6=mk('c','',false);const btn=document.createElement('button');btn.className='ob';btn.title='Duplicate';const l1=document.createElement('span');l1.className='lg';l1.textContent='Duplicate ↗';const l2=document.createElement('span');l2.className='sm';l2.textContent='↗';btn.append(l1,l2);btn.onclick=()=>{const rows=repRows();rows.splice(i+1,0,rows[i].slice());rows[i+1][0]+=' (copy)';C().report=rows;save();renderRep()};t6.appendChild(btn);
+    tr.append(t0,t1,t2,t3,t4,t5,t6);body.appendChild(tr);
+  });
+  body.querySelectorAll('[contenteditable]').forEach(el=>el.addEventListener('blur',()=>{const rows=repRows();rows[el.dataset.i][el.dataset.c]=el.textContent.trim();C().report=rows;save();renderRep()}));
+}
+document.getElementById('dupTop').onclick=()=>{const rows=repRows();let best=0,bv=Infinity;rows.forEach((r,i)=>{const c=parseFloat(r[2])/parseFloat(r[3]);if(c>0&&c<bv){bv=c;best=i}});const cp=rows[best].slice();cp[0]+=' (copy)';rows.unshift(cp);C().report=rows;save();renderRep()};
+document.getElementById('newCamp').onclick=()=>{const rows=repRows();rows.push(['New campaign','Sales','0','0','0%']);C().report=rows;save();renderRep()};
+
+// load client into UI
+function load(){
+  const c=C();
+  document.querySelectorAll('[data-k]').forEach(el=>{el.value=c.data[el.dataset.k]??''});
+  document.querySelectorAll('.check input').forEach(el=>{el.checked=!!c.checks[el.dataset.id];el.closest('li').classList.toggle('on',el.checked)});
+  const sel=document.getElementById('clientSel');sel.textContent='';
+  Object.entries(db.clients).forEach(([id,cl])=>{const o=document.createElement('option');o.value=id;o.textContent=cl.name;if(id===db.cur)o.selected=true;sel.appendChild(o)});
+  calc();progress();renderRep();
+}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){C().data[k]=e.target.value;save();calc();if(k==='brand'){renderRep();}}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){C().data[k]=e.target.value;save();calc()}});
+document.querySelectorAll('.check li').forEach(li=>li.addEventListener('click',e=>{const cb=li.querySelector('input');if(e.target!==cb)cb.checked=!cb.checked;C().checks[cb.dataset.id]=cb.checked;li.classList.toggle('on',cb.checked);save();progress()}));
+
+document.getElementById('clientSel').onchange=e=>{db.cur=e.target.value;save();load()};
+document.getElementById('newClient').onclick=()=>{const n=prompt('اسم البراند الجديد:');if(!n)return;const id='c'+Date.now();db.clients[id]={name:n,data:{brand:n},checks:{},report:null};db.cur=id;save();load()};
+document.getElementById('renClient').onclick=()=>{const n=prompt('الاسم الجديد:',C().name);if(!n)return;C().name=n;save();load()};
+document.getElementById('delClient').onclick=()=>{if(Object.keys(db.clients).length<2){alert('لازم يفضل عميل واحد على الأقل');return}if(!confirm('حذف '+C().name+' نهائيًا؟'))return;delete db.clients[db.cur];db.cur=Object.keys(db.clients)[0];save();load()};
+document.getElementById('exp').onclick=()=>{const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='upscale-clients-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+document.getElementById('imp').onclick=()=>document.getElementById('impFile').click();
+document.getElementById('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.clients){db=d;save();load()}}catch(err){alert('ملف غير صالح')}})};
+
+// mobile menu + active link
+const menu=document.getElementById('menu');const mq=matchMedia('(max-width:980px)');const mm=()=>menu.style.display=mq.matches?'':'none';mm();mq.addEventListener('change',mm);
+menu.onclick=()=>document.getElementById('side').classList.toggle('open');
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.sec===en.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s=>io.observe(s));
+load();
+})();
+</script>
+</body>
+</html>
