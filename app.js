@@ -80,7 +80,7 @@ const cl = id => D.clients.find(c => c.id === id);
 const cName = id => id ? (cl(id)?.brand || '—') : 'عام';
 
 async function loadAll() {
-  const res = await Promise.all(TABLES.map(t => sb.from(t).select('*').order('created_at', { ascending: true }).limit(5000).then(r => r, e => ({ error: e }))));
+  const res = await Promise.all(TABLES.map(t => (t === 'settings' ? sb.from(t).select('*') : sb.from(t).select('*').order('created_at', { ascending: true }).limit(5000)).then(r => r, e => ({ error: e }))));
   res.forEach((r, i) => { if (r.error && TABLES[i] !== 'settings') throw r.error; D[TABLES[i]] = r.data || []; });
   if (!D.settings.length) { const s = await sb.from('settings').select('*'); D.settings = s.data || []; }
   const a = await sb.from('activity').select('*').order('created_at', { ascending: false }).limit(400);
