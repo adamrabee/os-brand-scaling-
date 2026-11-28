@@ -157,3 +157,52 @@ create index on public.time_entries(client_id); create index on public.activity(
 -- Private storage bucket for files, contracts and creatives
 insert into storage.buckets (id, name, public, file_size_limit) values ('files','files', false, 52428800) on conflict (id) do nothing;
 create policy files_admin on storage.objects for all to authenticated using (bucket_id='files' and public.is_admin()) with check (bucket_id='files' and public.is_admin());
+
+-- ===== v2: outreach pipeline, free trial, 15% share, content calendar =====
+alter table public.clients
+  add column if not exists baseline numeric,
+  add column if not exists trial_start date,
+  add column if not exists trial_end date,
+  add column if not exists trial_goal text,
+  add column if not exists trial_sales numeric,
+  add column if not exists trial_result text,
+  add column if not exists last_contact date,
+  add column if not exists gift_guide_at date,
+  add column if not exists gift_photoshoot_at date,
+  add column if not exists lost_reason text;
+
+alter table public.payments add column if not exists kind text not null default 'retainer';
+
+create table if not exists public.templates (
+  id uuid primary key default gen_random_uuid(),
+  title text not null default '', category text default 'dm', body text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.outreach (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid references public.clients(id) on delete cascade,
+  date date not null default current_date,
+  kind text not null default 'dm',
+  template_id uuid references public.templates(id) on delete set null,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.content (
+  id uuid primary key default gen_random_uuid(),
+  idea text not null default '', status text not null default 'idea',
+  platform text, format text, content_type text, hook text, caption text,
+  publish_date date, url text, views numeric, notes text,
+  created_at timestamptz not null default now()
+);
+
+do $$ declare t text; begin
+  foreach t in array array['templates','outreach','content'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists admin_all on public.%I', t);
+    execute format('create policy admin_all on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+  end loop;
+end $$;
+create index if not exists outreach_client_idx on public.outreach(client_id);
+create index if not exists outreach_date_idx on public.outreach(date);

@@ -16,9 +16,23 @@ Static single-page app (no build step) + Supabase (Postgres, Auth, Storage).
 
 ## Sections
 
-01 Overview · 02 Clients · 03 Leads & Pipeline · 04 Tasks & Projects (Kanban / Calendar / List) · 05 Brand Research · 06 Creative Library · 07 Campaigns · 08 Analytics · 09 Monthly Operations · 10 Financial Management · 11 Meetings & Notes · 12 Files & Resources · 13 AI Assistant · 14 Settings
+Overview · Clients · Leads & Pipeline · Outreach Messages · Tasks & Projects (Kanban / Calendar / List) · Brand Research · Creative Library · Campaigns · Analytics · Monthly Operations · Financial Management · Meetings & Notes · Content Calendar (@upscalebrand) · Files & Resources · AI Assistant · Settings
 
 Plus: global search (`/`), quick add, notifications, activity log, recurring tasks, client timeline, templates, document storage, time tracking.
+
+## Pipeline
+
+PROSPECT → DM SENT → REPLIED → FREE TRIAL → LEAD → NEGOTIATION → CONTRACT SIGNED → ONBOARDING → RESEARCH & STRATEGY → EXECUTION → OPTIMIZATION → MONTHLY REVIEW → RENEWAL, plus LOST (prospects who declined or disappeared). PAUSED / CHURNED are for past clients.
+
+- Import prospects from CSV / Excel (columns mapped automatically, duplicates skipped).
+- Daily DM counter against a target (Settings, default 50), reply rate, last contact per brand.
+- Message templates with copy, and a log of which message each brand received.
+- Free-trial fields (start, end, goal, sales, result) and gift tracking (free guide, AI photoshoot).
+
+## 15% of extra sales
+
+Extra Sales = monthly Revenue (Analytics) − Baseline (client's average monthly sales before starting).
+My Share = Extra Sales × %. It is created / updated automatically as a pending payment (kind = share) in Finance.
 
 ## Automations
 

@@ -6,29 +6,44 @@ const SB_KEY = 'sb_publishable_xRNhT8D4wAEinKqx0f5onw_NK60f02H';
 const sb = createClient(SB_URL, SB_KEY);
 
 const STAGES = [
+  ['prospect','PROSPECT','في القائمة'],['dm_sent','DM SENT','تمت المراسلة'],['replied','REPLIED','رد'],['free_trial','FREE TRIAL','تجربة مجانية'],
   ['lead','LEAD','عميل محتمل'],['negotiation','NEGOTIATION','تفاوض'],['contract_signed','CONTRACT SIGNED','تم التعاقد'],
   ['onboarding','ONBOARDING','استقبال'],['research','RESEARCH & STRATEGY','بحث واستراتيجية'],['execution','EXECUTION','تنفيذ'],
   ['optimization','OPTIMIZATION','تحسين'],['monthly_review','MONTHLY REVIEW','مراجعة شهرية'],['renewal','RENEWAL','تجديد'],
-  ['paused','PAUSED','متوقف'],['churned','CHURNED','منتهي']];
+  ['lost','LOST','رفض / اختفى'],['paused','PAUSED','متوقف'],['churned','CHURNED','منتهي']];
 const STG = Object.fromEntries(STAGES.map(s => [s[0], s]));
-const PIPE = STAGES.slice(0, 9).map(s => s[0]);
+const PIPE = STAGES.slice(0, 13).map(s => s[0]);
+const PRE = ['prospect','dm_sent','replied','free_trial','lead','negotiation'];
+const INACTIVE = ['lost','paused','churned'];
 const ACTIVE = ['contract_signed','onboarding','research','execution','optimization','monthly_review','renewal'];
 const PRI = [['high','عالية'],['medium','متوسطة'],['low','منخفضة']];
 const TST = [['todo','To Do'],['progress','In Progress'],['review','Review'],['done','Completed']];
 const REC = [['none','بدون'],['daily','يومي'],['weekly','أسبوعي'],['monthly','شهري']];
 const EXP_CAT = [['software','Software'],['employees','Employees'],['freelancers','Freelancers'],['marketing','Marketing'],['other','Other']];
 const PAY_ST = [['pending','Pending'],['paid','Paid'],['overdue','Overdue']];
+const PAY_KIND = [['retainer','اشتراك'],['share','حصة %'],['other','أخرى']];
 const CR_KIND = [['creative','Ad Creative'],['hook','Hook'],['angle','Angle'],['ugc','UGC'],['competitor','Competitor Ad']];
 const CR_TYPE = ['', 'UGC', 'Static', 'Video', 'Carousel', 'AI Static', 'AI Video'];
 const CR_ST = [['testing','Testing'],['winner','Winner'],['average','Average'],['loser','Loser']];
 const FILE_KIND = [['contract','Contract'],['brand','Brand'],['asset','Asset'],['report','Report'],['other','Other']];
+const TRIAL_RES = [['','—'],['pending','جارية'],['success','نجحت'],['fail','ما نجحت']];
+const OUT_KIND = [['dm','DM'],['followup','متابعة'],['reply','رد منه'],['call','مكالمة'],['email','إيميل']];
+const TPL_CAT = [['dm','أول DM'],['followup','متابعة'],['reply','رد على سؤال'],['offer','العرض'],['other','أخرى']];
+const CT_ST = [['idea','Idea'],['script','Script'],['filming','Filming'],['editing','Editing'],['scheduled','Scheduled'],['posted','Posted']];
+const CT_PLAT = ['','Instagram','TikTok','Instagram + TikTok','YouTube Shorts','Snapchat','LinkedIn'];
+const CT_FMT = ['','Reel','Carousel','Post','Story','Video','Live'];
+const CT_TYPE = ['','Educational','Case Study','Results / Proof','Behind the Scenes','Offer','Personal','Tips','Trend'];
+const DEF_TEMPLATES = [
+  ['أول DM','dm','هلا [اسم البراند] 👋\nتابعت حسابكم وعجبني [منتج / تفصيلة] — شغلكم يستاهل يوصل لناس أكثر.\nأنا آدم من UPSCALE، أشتغل على إعلانات ومحتوى البراندات عشان أزيد مبيعاتها.\nعرضي بسيط: بدون أي مبلغ مقدم، نبدأ بتجربة مجانية، وإذا جبت لكم مبيعات زيادة آخذ 15% من الزيادة بس.\nوكهدية جهزت لكم [دليل مجاني / فوتوشوت AI لأحد منتجاتكم] بدون أي التزام.\nيناسبك أرسله لك؟'],
+  ['متابعة','followup','هلا [الاسم]، أتمنى أموركم طيبة 🌿\nحبيت أتابع معك بخصوص رسالتي السابقة — العرض ما زال قائم: تجربة مجانية وبدون أي مبلغ مقدم.\nإذا تبي أرسل لك [الهدية] تشوف مستوى الشغل أول. وش رايك؟'],
+  ['رد على "وش يعني 15%؟"','reply','سؤال ممتاز 👌\nنحسب متوسط مبيعاتكم الشهرية قبل ما نبدأ (الأساس)، وأي مبيعات فوق هذا الرقم هي «المبيعات الإضافية».\nآخذ 15% من الإضافي بس — يعني إذا ما زادت مبيعاتكم ما تدفعون شي.\nمثال: متوسطكم 20,000 ريال، والشهر صار 30,000 ← الزيادة 10,000 ← حصتي 1,500 ريال، والباقي لكم.\nميزانية الإعلانات تكون من حسابكم وتشوفونها بأنفسكم.']];
 const DEF_ONBOARD = ['جمع بيانات الدخول (Business Manager / Ad account / Pixel)','استلام صور ومحتوى البراند','مكالمة Kickoff','Competitor Research','Market & Customer Research','مراجعة المتجر وتجربة الشراء','إعداد التتبع والبكسل','خطة الشهر الأول','تجهيز أول دفعة كريتيف','إطلاق الحملات'];
 const DEF_MONTHLY = ['Review Previous Month','Analyze Campaign Performance','Identify Winning Creatives','Identify Losing Creatives','Create New Growth Strategy','Set Monthly Goals','Define Testing Plan','Execute Campaigns','Weekly Optimization','End-of-Month Analysis'];
 const RESEARCH = [['competitor','Competitor Research'],['market','Market Research'],['customer','Customer Research'],['product','Product Research'],['swot_s','Strengths'],['swot_w','Weaknesses'],['swot_o','Opportunities'],['swot_t','Threats'],['positioning','Brand Positioning'],['growth','Growth Opportunities'],['ideas','Notes & Ideas']];
 const NAV = [
-  ['overview','Overview','نظرة عامة'],['clients','Clients','العملاء'],['pipeline','Leads & Pipeline','العملاء المحتملين'],['tasks','Tasks & Projects','المهام'],
+  ['overview','Overview','نظرة عامة'],['clients','Clients','العملاء'],['pipeline','Leads & Pipeline','العملاء المحتملين'],['outreach','Outreach Messages','مكتبة الرسائل'],['tasks','Tasks & Projects','المهام'],
   ['research','Brand Research','أبحاث البراند'],['creatives','Creative Library','مكتبة الإعلانات'],['campaigns','Campaigns','الحملات'],['analytics','Analytics','التحليلات'],
-  ['monthly','Monthly Operations','العمليات الشهرية'],['finance','Financial Management','المالية'],['meetings','Meetings & Notes','الاجتماعات'],['files','Files & Resources','الملفات'],
+  ['monthly','Monthly Operations','العمليات الشهرية'],['finance','Financial Management','المالية'],['meetings','Meetings & Notes','الاجتماعات'],['content','Content Calendar','تقويم المحتوى'],['files','Files & Resources','الملفات'],
   ['ai','AI Assistant','المساعد الذكي'],['settings','Settings','الإعدادات']];
 
 /* ================= UTILS ================= */
@@ -50,11 +65,12 @@ const dLabel = d => d ? d.slice(8, 10) + ' ' + MN[+d.slice(5, 7) - 1] : '—';
 const div = (a, b) => (a != null && b) ? a / b : null;
 const chg = (a, b) => (a != null && b) ? (a - b) / Math.abs(b) * 100 : null;
 const uid = () => Math.random().toString(36).slice(2);
+async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} a.remove(); return ok; } }
 let toastT;
 function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = 'toast', 1800); }
 
 /* ================= DATA ================= */
-const TABLES = ['clients','contracts','payments','expenses','cycles','tasks','campaigns','creatives','metrics','meetings','files','time_entries','settings'];
+const TABLES = ['clients','contracts','payments','expenses','cycles','tasks','campaigns','creatives','metrics','meetings','files','time_entries','settings','templates','outreach','content'];
 const D = Object.fromEntries(TABLES.map(t => [t, []]));
 D.activity = [];
 let ME = null, PROFILE = null;
@@ -86,7 +102,26 @@ async function upd(table, id, patch, quiet) {
   if (error) { toast(error.message, true); throw error; }
   const i = D[table].findIndex(r => r.id === id); if (i > -1) D[table][i] = data;
   if (!quiet) log('update', table, data.title || data.name || data.brand || data.month || '', data.client_id || (table === 'clients' ? data.id : null));
+  if (table === 'metrics' && ('revenue' in patch || 'month' in patch)) await syncShare(data.client_id, data.month);
+  if (table === 'clients' && ('baseline' in patch || 'pct' in patch)) for (const m of D.metrics.filter(x => x.client_id === id)) await syncShare(id, m.month);
   return data;
+}
+/* 15% of extra sales */
+function shareOf(clientId, month) {
+  const c = cl(clientId); if (!c) return {};
+  const rev = N(sumMetrics(month, clientId)?.revenue), base = N(c.baseline), pct = N(c.pct);
+  const extra = rev != null && base != null ? Math.max(0, rev - base) : null;
+  return { rev, base, pct, extra, share: extra != null && pct != null ? extra * pct / 100 : null };
+}
+async function syncShare(clientId, month) {
+  if (!clientId || !month) return;
+  const s = shareOf(clientId, month);
+  const ex = D.payments.find(p => p.client_id === clientId && p.month === month && p.kind === 'share');
+  if (s.share != null && s.share > 0) {
+    const amount = Math.round(s.share * 100) / 100;
+    if (!ex) await ins('payments', { client_id: clientId, month, kind: 'share', amount, status: 'pending', due_date: addMonths(month, 1) + '-05', note: `${fmt(s.pct)}% × ${fmt(s.extra)}` }, true);
+    else if (ex.status !== 'paid' && N(ex.amount) !== amount) await upd('payments', ex.id, { amount, note: `${fmt(s.pct)}% × ${fmt(s.extra)}` }, true);
+  } else if (ex && ex.status !== 'paid') await del('payments', ex.id);
 }
 async function del(table, id) {
   const row = D[table].find(r => r.id === id);
@@ -106,6 +141,11 @@ async function setSetting(key, value) {
 async function onStatusChange(c, prev) {
   if (c.status === prev) return;
   log('status', 'clients', `${STG[prev]?.[1] || prev} → ${STG[c.status]?.[1]}`, c.id);
+  const td = today(), patch0 = {};
+  if (c.status === 'dm_sent') { if (!D.outreach.some(o => o.client_id === c.id && o.kind === 'dm' && o.date === td)) await ins('outreach', { client_id: c.id, date: td, kind: 'dm' }, true); patch0.last_contact = td; if (!c.next_followup) patch0.next_followup = addDays(td, 3); }
+  if (c.status === 'replied') { if (!D.outreach.some(o => o.client_id === c.id && o.kind === 'reply')) await ins('outreach', { client_id: c.id, date: td, kind: 'reply' }, true); patch0.last_contact = td; }
+  if (c.status === 'free_trial') { if (!c.trial_start) patch0.trial_start = td; if (!c.trial_end) patch0.trial_end = addDays(td, 14); if (!c.trial_result) patch0.trial_result = 'pending'; }
+  if (Object.keys(patch0).length) c = await upd('clients', c.id, patch0, true);
   if (['contract_signed','onboarding'].includes(c.status) && !c.onboarding_created) {
     const list = setting('onboarding_template', DEF_ONBOARD);
     const base = today();
@@ -148,7 +188,8 @@ function notifications() {
   D.meetings.filter(m => m.date && (m.date === td || m.date === addDays(td, 1))).forEach(m => out.push(['info', m.date === td ? 'Meeting today' : 'Meeting tomorrow', m.title + (m.time ? ' · ' + m.time : ''), cName(m.client_id), '#/meetings']));
   D.clients.filter(c => ACTIVE.includes(c.status) && c.end_date && daysBetween(td, c.end_date) <= days).forEach(c => { const n = daysBetween(td, c.end_date); out.push([n < 0 ? 'bad' : 'warn', 'Contract', n < 0 ? `انتهى من ${-n} يوم` : `ينتهي بعد ${n} يوم`, c.brand, '#/c/' + c.id + '/finance']); });
   D.payments.filter(p => p.status !== 'paid' && p.due_date && p.due_date < td).forEach(p => out.push(['bad', 'Payment', money(N(p.amount)), cName(p.client_id), '#/finance']));
-  D.clients.filter(c => ['lead','negotiation'].includes(c.status) && c.next_followup && c.next_followup <= td).forEach(c => out.push(['warn', 'Follow-up', c.brand, c.contact_name || '', '#/pipeline']));
+  D.clients.filter(c => !INACTIVE.includes(c.status) && c.next_followup && c.next_followup <= td).forEach(c => out.push([c.next_followup < td ? 'bad' : 'warn', 'Follow-up', c.brand, STG[c.status]?.[1] || '', '#/c/' + c.id + '/info']));
+  D.clients.filter(c => c.status === 'free_trial' && c.trial_end && c.trial_end <= td && (!c.trial_result || c.trial_result === 'pending')).forEach(c => out.push(['warn', 'Trial ended', c.brand, 'سجّل النتيجة', '#/c/' + c.id + '/info']));
   return out;
 }
 
@@ -286,7 +327,7 @@ addEventListener('hashchange', () => route());
 
 function shell(active, content) {
   const nots = notifications();
-  const counts = { tasks: D.tasks.filter(t => t.status !== 'done' && t.due && t.due <= today()).length, pipeline: D.clients.filter(c => ['lead','negotiation'].includes(c.status)).length, clients: D.clients.filter(c => ACTIVE.includes(c.status)).length };
+  const counts = { tasks: D.tasks.filter(t => t.status !== 'done' && t.due && t.due <= today()).length, pipeline: D.clients.filter(c => PRE.includes(c.status)).length, clients: D.clients.filter(c => ACTIVE.includes(c.status)).length };
   app.innerHTML = `
   <div class="mnav"><img src="logo.png" alt="UPSCALE"><button class="btn" id="mBtn">☰</button></div>
   <div class="layout">
@@ -339,15 +380,15 @@ function bindSearch() {
 }
 
 /* ================= QUICK ADD / FORMS ================= */
-const CLIENT_BASIC = [['contact_name','اسم العميل'],['brand','اسم البراند'],['niche','المجال'],['status','الحالة','sel',STAGES.map(s => [s[0], s[1] + ' · ' + s[2]])],['start_date','بداية التعاقد','date'],['end_date','نهاية التعاقد','date'],['retainer','الاشتراك الشهري','num'],['ad_budget','ميزانية الإعلانات','num'],['pct','النسبة % (إن وجدت)','num']];
+const CLIENT_BASIC = [['contact_name','اسم العميل'],['brand','اسم البراند'],['niche','المجال'],['status','الحالة','sel',STAGES.map(s => [s[0], s[1] + ' · ' + s[2]])],['start_date','بداية التعاقد','date'],['end_date','نهاية التعاقد','date'],['retainer','الاشتراك الشهري','num'],['ad_budget','ميزانية الإعلانات','num'],['pct','النسبة %','num'],['baseline','Baseline (متوسط المبيعات قبل البدء)','num']];
 async function addClient(lead) {
-  const v = await modal(lead ? 'عميل محتمل جديد' : 'عميل جديد', `<div class="form two">${(lead ? [['brand','اسم البراند'],['contact_name','اسم العميل'],['niche','المجال'],['lead_source','المصدر','sel',['','DM','Cold call','Email','Referral','Inbound','Other']],['lead_value','القيمة المتوقعة','num'],['next_followup','المتابعة القادمة','date'],['phone','الجوال','ltr'],['instagram','Instagram','ltr']] : CLIENT_BASIC).map(f => fld(f, { status: lead ? 'lead' : 'contract_signed' })).join('')}</div>`, { ok: 'إضافة', wide: true });
+  const v = await modal(lead ? 'براند جديد (محتمل)' : 'عميل جديد', `<div class="form two">${(lead ? [['brand','اسم البراند'],['instagram','Instagram','ltr'],['status','المرحلة','sel',[...PRE.map(s => [s, STG[s][1]])]],['contact_name','اسم صاحب البراند'],['niche','المجال'],['lead_source','المصدر','sel',['','DM','Cold call','Email','Referral','Inbound','Other']],['phone','الجوال','ltr'],['next_followup','المتابعة القادمة','date']] : CLIENT_BASIC).map(f => fld(f, { status: lead ? 'prospect' : 'contract_signed', lead_source: lead ? 'DM' : '' })).join('')}</div>`, { ok: 'إضافة', wide: true });
   if (!v) return;
   if (!v.brand) return toast('اكتب اسم البراند', true);
-  numify(v, ['retainer','ad_budget','pct','lead_value']);
-  if (lead) v.status = 'lead';
+  numify(v, ['retainer','ad_budget','pct','lead_value','baseline']);
+  if (lead && !PRE.includes(v.status)) v.status = 'prospect';
   const c = await ins('clients', v);
-  await onStatusChange(c, 'lead');
+  await onStatusChange(c, 'prospect');
   toast('تمت الإضافة');
   go(lead ? '#/pipeline' : '#/c/' + c.id + '/overview');
 }
@@ -390,7 +431,7 @@ async function route() {
   if (!ME) return authPage(ROUTE[0] === 'signup' ? 'signup' : 'login');
   if (PROFILE?.role !== 'admin') return pendingPage();
   const p = ROUTE[0] || 'overview';
-  const pages = { overview: pOverview, clients: pClients, c: pClient, pipeline: pPipeline, tasks: pTasks, research: pResearch, creatives: pCreatives, campaigns: pCampaigns, analytics: pAnalytics, monthly: pMonthly, finance: pFinance, meetings: pMeetings, files: pFiles, ai: pAI, settings: pSettings, activity: pActivity };
+  const pages = { overview: pOverview, clients: pClients, c: pClient, pipeline: pPipeline, outreach: pOutreach, content: pContent, tasks: pTasks, research: pResearch, creatives: pCreatives, campaigns: pCampaigns, analytics: pAnalytics, monthly: pMonthly, finance: pFinance, meetings: pMeetings, files: pFiles, ai: pAI, settings: pSettings, activity: pActivity };
   const fn = pages[p] || pOverview;
   try { await fn(Q); } catch (err) { console.error(err); shell(p, `<div class="empty">خطأ: ${esc(err.message)}</div>`); }
   window.scrollTo?.(0, window.__keepY || 0); window.__keepY = 0;
@@ -441,6 +482,7 @@ function bindTaskRows(root) {
 }
 function barChart(months, series) {
   /* series: [{label,color,vals,type:'bar'|'line',axis:'l'|'r'}] */
+  if (!series.some(s => s.vals.some(v => v))) return '<div class="card"><div class="empty">لا توجد بيانات بعد</div></div>';
   const W = 720, H = 240, P = { l: 52, r: 44, t: 16, b: 30 };
   const iw = W - P.l - P.r, ih = H - P.t - P.b;
   const bars = series.filter(s => s.type === 'bar'), lines = series.filter(s => s.type === 'line');
@@ -472,19 +514,21 @@ async function pOverview() {
   const ending = active.filter(c => c.end_date && daysBetween(td, c.end_date) <= days).sort((a, b) => a.end_date.localeCompare(b.end_date));
   const meets = D.meetings.filter(x => x.date && x.date >= td && x.date <= addDays(td, 7)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
   const focus = open.filter(t => t.due && t.due <= td).concat(open.filter(t => (!t.due || t.due > td) && t.priority === 'high')).slice(0, 12);
-  const followups = D.clients.filter(c => ['lead','negotiation'].includes(c.status) && c.next_followup && c.next_followup <= addDays(td, 2));
+  const followups = D.clients.filter(c => !INACTIVE.includes(c.status) && c.next_followup && c.next_followup <= td).sort((a, b) => a.next_followup.localeCompare(b.next_followup));
   shell('overview', `
   <div class="top"><div><div class="mono">01 · Overview</div><h1>${esc(setting('agency_name', 'UPSCALE'))}</h1><div class="sub ltr">${dLabel(td)} ${td.slice(0, 4)}</div></div></div>
   <div class="kpis sec">
-    ${kpi('ACTIVE CLIENTS', active.length)}${kpi('MONTHLY REVENUE', money(rev), 'MRR ' + money(mrr()))}${kpi('MONTHLY EXPENSES', money(exp))}${kpi('NET PROFIT', money(rev - exp), null)}
+    ${kpi('ACTIVE CLIENTS', active.length)}${kpi('MONTHLY REVENUE', money(rev), 'MRR ' + money(mrr()))}${kpi('SHARE DUE · 15%', money(D.clients.reduce((s, c) => s + (shareOf(c.id, m).share || 0), 0)), 'Extra ' + fmt(D.clients.reduce((s, c) => s + (shareOf(c.id, m).extra || 0), 0)))}${kpi('MONTHLY EXPENSES', money(exp))}${kpi('NET PROFIT', money(rev - exp), null)}
     ${kpi('PENDING TASKS', open.length)}${kpi('OVERDUE TASKS', overdue.length, null)}${kpi('UPCOMING MEETINGS', meets.length, '7 days')}${kpi('CONTRACTS ENDING', ending.length, days + ' days')}${kpi('COMPLETED THIS MONTH', doneM.length)}
   </div>
   <div class="grid2">
+    <div class="sec"><h3>متابعات اليوم · Follow-ups <span class="mono" style="margin:0">${followups.length}</span></h3><div class="card">${followups.length ? followups.map(c => `<div class="li fu" data-fu="${c.id}"><b class="ltr ${c.next_followup < td ? 'od' : ''}">${dLabel(c.next_followup)}</b><span><a href="#/c/${c.id}/info">${esc(c.brand)}</a> · <em>${STG[c.status][1]}</em>${c.last_contact ? ` · <em class="ltr">آخر تواصل ${dLabel(c.last_contact)}</em>` : ''}</span><span class="row" style="gap:4px"><button class="btn sm" data-fudone title="تم التواصل — المتابعة بعد 3 أيام">✓ تواصلت</button><button class="btn sm" data-fusnz title="أجّل يوم">+1</button></span></div>`).join('') : '<div class="empty">لا توجد متابعات اليوم</div>'}</div></div>
+    ${outreachStats()}
     <div class="sec"><h3>Today's Focus <button class="btn sm" data-qa2="task">+ مهمة</button></h3><div class="card tl0">${focus.length ? focus.map(t => taskRow(t)).join('') : '<div class="empty">لا يوجد</div>'}</div></div>
     <div>
       <div class="sec"><h3>Upcoming Meetings</h3><div class="card">${meets.length ? meets.map(x => `<div class="li"><b class="ltr">${dLabel(x.date)} ${esc(x.time || '')}</b><span>${esc(x.title)}</span><em>${esc(cName(x.client_id))}</em></div>`).join('') : '<div class="empty">لا يوجد</div>'}</div></div>
       <div class="sec"><h3>Contracts Ending Soon</h3><div class="card">${ending.length ? ending.map(c => `<a class="li" href="#/c/${c.id}/finance"><b class="ltr">${dLabel(c.end_date)}</b><span>${esc(c.brand)}</span><em>${daysBetween(td, c.end_date)} يوم</em></a>`).join('') : '<div class="empty">لا يوجد</div>'}</div></div>
-      ${followups.length ? `<div class="sec"><h3>Follow-ups</h3><div class="card">${followups.map(c => `<a class="li" href="#/pipeline"><b class="ltr">${dLabel(c.next_followup)}</b><span>${esc(c.brand)}</span><em>${STG[c.status][1]}</em></a>`).join('')}</div></div>` : ''}
+
     </div>
   </div>
   <div class="grid2">
@@ -492,6 +536,7 @@ async function pOverview() {
     <div class="sec"><h3>Activity <a class="btn sm" href="#/activity">الكل</a></h3><div class="card">${actList(D.activity.slice(0, 10))}</div></div>
   </div>`);
   bindTaskRows($('#page'));
+  bindFollowups($('#page'));
   $$('[data-qa2]').forEach(b => b.onclick = () => quickAdd(b.dataset.qa2));
   $$('#page [data-go]').forEach(e => e.onclick = () => go(e.dataset.go));
 }
@@ -503,13 +548,65 @@ async function pActivity() {
   shell('overview', `<div class="top"><div><div class="mono">Activity Log</div><h1>سجل النشاط</h1></div></div><div class="card">${actList(D.activity)}</div>`);
 }
 
+/* ================= OUTREACH HELPERS ================= */
+function giftBox(c, k, label) {
+  return `<label class="gift ${c[k] ? 'on' : ''}"><input type="checkbox" data-gift="${k}" ${c[k] ? 'checked' : ''}><span>${c[k] ? '✅' : '⬜'} ${label}</span>${c[k] ? `<input data-k="${k}" readonly data-dp="date" class="dpi ltr" value="${esc(c[k])}">` : ''}</label>`;
+}
+function outreachStats() {
+  const td = today(), target = +setting('dm_target', 50);
+  const dmsToday = D.outreach.filter(o => o.date === td && o.kind === 'dm').length;
+  const fuToday = D.outreach.filter(o => o.date === td && o.kind === 'followup').length;
+  const contacted = new Set(D.outreach.filter(o => o.kind === 'dm').map(o => o.client_id));
+  const replied = new Set(D.outreach.filter(o => o.kind === 'reply' && contacted.has(o.client_id)).map(o => o.client_id));
+  const rate = contacted.size ? replied.size / contacted.size * 100 : null;
+  const week = Array.from({ length: 7 }, (_, i) => addDays(td, i - 6)).map(d => D.outreach.filter(o => o.date === d && o.kind === 'dm').length);
+  return `<div class="sec"><h3>Outreach · اليوم</h3><div class="card ost">
+    <div class="ostt"><div><small class="mono" style="margin:0">DMs TODAY</small><b class="ltr">${dmsToday}<span> / ${target}</span></b></div><div><small class="mono" style="margin:0">REPLY RATE</small><b class="ltr">${rate == null ? '—' : fmt(rate, 1) + '%'}</b><em class="ltr">${replied.size} / ${contacted.size}</em></div><div><small class="mono" style="margin:0">FOLLOW-UPS TODAY</small><b class="ltr">${fuToday}</b></div></div>
+    <div class="bar"><i style="width:${Math.min(100, dmsToday / Math.max(1, target) * 100)}%"></i></div>
+    <div class="spark ltr">${week.map((v, i) => `<span title="${addDays(td, i - 6)}: ${v}"><i style="height:${Math.max(3, v / Math.max(1, target, ...week) * 34)}px"></i></span>`).join('')}</div></div></div>`;
+}
+function bindFollowups(root) {
+  $$('[data-fu]', root).forEach(r => {
+    const c = cl(r.dataset.fu);
+    $('[data-fudone]', r).onclick = async e => { e.stopPropagation(); await ins('outreach', { client_id: c.id, date: today(), kind: 'followup' }, true); await upd('clients', c.id, { last_contact: today(), next_followup: addDays(today(), 3) }, true); toast('تم — المتابعة بعد 3 أيام'); keep(); };
+    $('[data-fusnz]', r).onclick = async e => { e.stopPropagation(); await upd('clients', c.id, { next_followup: addDays(today(), 1) }, true); keep(); };
+  });
+}
+function outreachLog(cid) {
+  const list = D.outreach.filter(o => o.client_id === cid).sort((a, b) => (b.date + b.created_at).localeCompare(a.date + a.created_at));
+  return `<div class="card">${list.length ? list.map(o => { const t = D.templates.find(x => x.id === o.template_id); return `<div class="li"><b class="ltr">${dLabel(o.date)}</b><span>${OUT_KIND.find(k => k[0] === o.kind)?.[1] || o.kind}${t ? ' · ' + esc(t.title) : ''}${o.note ? ' — ' + esc(o.note) : ''}</span><button class="x" data-odel="${o.id}">✕</button></div>`; }).join('') : '<div class="empty">لا يوجد</div>'}</div>`;
+}
+function bindOutreachLog(root) { $$('[data-odel]', root).forEach(b => b.onclick = async () => { if (await confirmBox('حذف السجل؟')) { await del('outreach', b.dataset.odel); keep(); } }); }
+async function logMessage(c, preset = {}) {
+  const v = await modal('تسجيل رسالة · ' + c.brand, `<div class="form two">${fld(['kind','النوع','sel',OUT_KIND], { kind: preset.kind || 'dm' })}${fld(['date','التاريخ','date'], { date: today() })}${fld(['template_id','الرسالة المستخدمة','sel',[['','—'], ...D.templates.map(t => [t.id, t.title])]], { template_id: preset.template_id || '' })}${fld(['next_followup','المتابعة القادمة','date'], { next_followup: addDays(today(), 3) })}${fld(['note','ملاحظة','text','','w3'])}</div>`, { ok: 'تسجيل' });
+  if (!v) return;
+  await ins('outreach', { client_id: c.id, date: v.date || today(), kind: v.kind, template_id: v.template_id || null, note: v.note || null }, true);
+  const patch = { last_contact: v.date || today() };
+  if (v.next_followup) patch.next_followup = v.next_followup;
+  const prev = c.status;
+  if (v.kind === 'dm' && c.status === 'prospect') patch.status = 'dm_sent';
+  if (v.kind === 'reply' && ['prospect','dm_sent'].includes(c.status)) patch.status = 'replied';
+  const n = await upd('clients', c.id, patch, true);
+  if (patch.status) await onStatusChange(n, prev);
+  else if (v.kind === 'reply' && !D.outreach.some(o => o.client_id === c.id && o.kind === 'reply')) {}
+  toast('تم التسجيل'); keep();
+}
+async function quickDM(c) {
+  const prev = c.status; const td = today();
+  await ins('outreach', { client_id: c.id, date: td, kind: c.status === 'prospect' ? 'dm' : 'followup' }, true);
+  const patch = { last_contact: td, next_followup: addDays(td, 3) }; if (c.status === 'prospect') patch.status = 'dm_sent';
+  const n = await upd('clients', c.id, patch, true);
+  if (patch.status) { /* outreach already logged */ log('status', 'clients', 'PROSPECT → DM SENT', c.id); }
+  toast(prev === 'prospect' ? 'DM ✓' : 'متابعة ✓');
+}
+
 /* ================= 02 CLIENTS ================= */
 async function pClients(Q) {
   const f = Q.f || 'active';
-  const list = D.clients.filter(c => f === 'all' ? true : f === 'active' ? ACTIVE.includes(c.status) : f === 'leads' ? ['lead','negotiation'].includes(c.status) : ['paused','churned'].includes(c.status));
+  const list = D.clients.filter(c => f === 'all' ? true : f === 'active' ? ACTIVE.includes(c.status) : f === 'leads' ? PRE.includes(c.status) : INACTIVE.includes(c.status));
   shell('clients', `
   <div class="top"><div><div class="mono">02 · Clients</div><h1>العملاء</h1></div><button class="btn pri" id="addC">+ عميل جديد</button></div>
-  <div class="row sec">${[['active','نشط'],['leads','محتمل'],['inactive','متوقف / منتهي'],['all','الكل']].map(([k, l]) => `<button class="btn sm ${f === k ? 'on' : ''}" data-go="#/clients?f=${k}">${l} (${D.clients.filter(c => k === 'all' ? true : k === 'active' ? ACTIVE.includes(c.status) : k === 'leads' ? ['lead','negotiation'].includes(c.status) : ['paused','churned'].includes(c.status)).length})</button>`).join('')}</div>
+  <div class="row sec">${[['active','نشط'],['leads','محتمل'],['inactive','LOST / متوقف / منتهي'],['all','الكل']].map(([k, l]) => `<button class="btn sm ${f === k ? 'on' : ''}" data-go="#/clients?f=${k}">${l} (${D.clients.filter(c => k === 'all' ? true : k === 'active' ? ACTIVE.includes(c.status) : k === 'leads' ? PRE.includes(c.status) : INACTIVE.includes(c.status)).length})</button>`).join('')}</div>
   <div class="wrap scroll">${list.length ? `<table class="dt"><thead><tr><th>البراند</th><th>العميل</th><th>المجال</th><th>المرحلة</th><th>البداية</th><th>النهاية</th><th>الاشتراك</th><th>الإعلانات</th><th>متأخرات</th></tr></thead><tbody>
   ${list.map(c => `<tr class="click" data-go="#/c/${c.id}/overview"><td>${esc(c.brand)}</td><td>${esc(c.contact_name || '—')}</td><td>${esc(c.niche || '—')}</td><td>${badge(c.status)}</td><td class="n">${dLabel(c.start_date)}</td><td class="n">${dLabel(c.end_date)}</td><td class="n">${fmt(N(c.retainer))}</td><td class="n">${fmt(N(c.ad_budget))}</td><td class="n">${fmt(outstanding(c.id)) || '—'}</td></tr>`).join('')}
   </tbody></table>` : '<div class="empty">لا يوجد</div>'}</div>`);
@@ -531,14 +628,18 @@ async function pClient(Q) {
     const stIdx = PIPE.indexOf(c.status);
     body = `
     <div class="life sec">${PIPE.map((s, i) => `<div class="lf ${i < stIdx ? 'past' : ''} ${s === c.status ? 'now' : ''}" data-st="${s}">${STG[s][1]}</div>`).join('')}</div>
-    <div class="kpis sec">${kpi('REVENUE ' + mLabel(m), money(mt.revenue), ...chgTxt(mt.revenue, pm.revenue))}${kpi('AD SPEND', money(mt.spend))}${kpi('ROAS', mt.roas ? fmt(mt.roas, 2) + 'x' : '—', ...chgTxt(mt.roas, pm.roas))}${kpi('GOAL', mt.goal ? Math.round((mt.revenue || 0) / mt.goal * 100) + '%' : '—', mt.goal ? money(mt.goal) : null)}${kpi('OPEN TASKS', open.length)}${kpi('MONTHLY CYCLE', cy ? Math.round(cy.items.filter(i => i.done).length / Math.max(1, cy.items.length) * 100) + '%' : '—')}${kpi('RETAINER', money(N(c.retainer)))}${kpi('OUTSTANDING', money(outstanding(c.id)))}</div>
+    <div class="kpis sec">${kpi('REVENUE ' + mLabel(m), money(mt.revenue), ...chgTxt(mt.revenue, pm.revenue))}${kpi('AD SPEND', money(mt.spend))}${kpi('ROAS', mt.roas ? fmt(mt.roas, 2) + 'x' : '—', ...chgTxt(mt.roas, pm.roas))}${kpi('GOAL', mt.goal ? Math.round((mt.revenue || 0) / mt.goal * 100) + '%' : '—', mt.goal ? money(mt.goal) : null)}${kpi('OPEN TASKS', open.length)}${kpi('MONTHLY CYCLE', cy ? Math.round(cy.items.filter(i => i.done).length / Math.max(1, cy.items.length) * 100) + '%' : '—')}${kpi('EXTRA SALES', money(shareOf(c.id, m).extra), c.baseline != null ? 'Baseline ' + fmt(N(c.baseline)) : 'أضف Baseline')}${kpi('MY SHARE ' + (c.pct != null ? fmt(N(c.pct)) + '%' : ''), money(shareOf(c.id, m).share))}${kpi('RETAINER', money(N(c.retainer)))}${kpi('OUTSTANDING', money(outstanding(c.id)))}</div>
     <div class="grid2"><div class="sec"><h3>Open Tasks <button class="btn sm" id="cAddT">+ مهمة</button></h3><div class="card">${open.length ? open.slice(0, 10).map(t => taskRow(t, false)).join('') : '<div class="empty">لا يوجد</div>'}</div></div>
     <div class="sec"><h3>Growth Timeline</h3><div class="card">${growthTimeline(c.id)}</div></div></div>`;
   }
   if (tab === 'info') {
-    body = `<div class="sec"><h3>Basic Information</h3><div class="form">${CLIENT_BASIC.map(f => fld(f, c)).join('')}</div></div>
+    body = `<div class="sec"><h3>Basic Information</h3><div class="form">${CLIENT_BASIC.filter(f => !['retainer','pct','baseline'].includes(f[0])).map(f => fld(f, c)).join('')}</div></div>
     <div class="sec"><h3>Business Information</h3><div class="form">${[['website','Website','ltr'],['shopify','Shopify / Store','ltr'],['instagram','Instagram','ltr'],['tiktok','TikTok','ltr'],['facebook_ads','Facebook Ads (Ad account)','ltr'],['phone','الجوال','ltr'],['email','الإيميل','ltr'],['target_audience','Target Audience','area','','w3'],['products','Products','area'],['competitors','Competitors','area'],['notes','ملاحظات','area']].map(f => fld(f, c)).join('')}</div></div>
-    <div class="sec"><h3>Lead</h3><div class="form">${[['lead_source','المصدر','sel',['','DM','Cold call','Email','Referral','Inbound','Other']],['lead_value','القيمة المتوقعة','num'],['next_followup','المتابعة القادمة','date']].map(f => fld(f, c)).join('')}</div></div>
+    <div class="sec"><h3>Financial · 15% of Extra Sales</h3><div class="form">${[['baseline','Baseline — متوسط المبيعات الشهرية قبل البدء','num'],['pct','النسبة %','num'],['retainer','الاشتراك الشهري','num']].map(f => fld(f, c)).join('')}</div></div>
+    <div class="sec"><h3>Free Trial</h3><div class="form">${[['trial_start','بداية التجربة','date'],['trial_end','نهاية التجربة','date'],['trial_result','النتيجة','sel',TRIAL_RES],['trial_goal','هدف التجربة','text','','w2'],['trial_sales','مبيعات فترة التجربة','num']].map(f => fld(f, c)).join('')}</div>${c.trial_sales != null && c.baseline != null && c.trial_start && c.trial_end ? `<div class="sub" style="margin-top:8px">متوسط Baseline لنفس المدة: <b class="ltr">${fmt(N(c.baseline) / 30 * (daysBetween(c.trial_start, c.trial_end) + 1))}</b></div>` : ''}</div>
+    <div class="sec"><h3>Outreach</h3><div class="form">${[['lead_source','المصدر','sel',['','DM','Cold call','Email','Referral','Inbound','Other']],['last_contact','آخر تواصل','date'],['next_followup','المتابعة القادمة','date'],['lead_value','القيمة المتوقعة','num'],['lost_reason','سبب الرفض (LOST)','text','','w2']].map(f => fld(f, c)).join('')}</div>
+    <div class="gifts">${giftBox(c, 'gift_guide_at', 'أرسلت الدليل المجاني')}${giftBox(c, 'gift_photoshoot_at', 'أرسلت فوتوشوت AI مجاني')}</div></div>
+    <div class="sec"><h3>الرسائل المرسلة <button class="btn sm" id="logMsg">+ تسجيل رسالة</button></h3>${outreachLog(c.id)}</div>
     <div class="row"><button class="btn del sm" id="delC">حذف العميل</button></div>`;
   }
   if (tab === 'research') body = researchForm(c);
@@ -582,11 +683,14 @@ async function pClient(Q) {
   bindTaskRows(P); bindKanban(P);
   if (tab === 'info') {
     $$('[data-k]', P).forEach(el => el.addEventListener('change', async () => {
-      const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : el.value; if (['retainer','ad_budget','pct','lead_value'].includes(k)) v = N(v); else if (v === '') v = null;
+      const k = el.dataset.k; if (!k) return; let v = el.type === 'checkbox' ? el.checked : el.value; if (['retainer','ad_budget','pct','lead_value','baseline','trial_sales'].includes(k)) v = N(v); else if (v === '') v = null;
       if (k === 'brand' && !v) return toast('اسم البراند مطلوب', true);
       const prev = c.status; const n = await upd('clients', c.id, { [k]: v }, true);
-      if (k === 'status') { await onStatusChange(n, prev); keep(); } else { toast('تم الحفظ'); if (k === 'brand') keep(); }
+      if (k === 'status') { await onStatusChange(n, prev); keep(); } else { toast('تم الحفظ'); if (['brand','baseline','pct','trial_sales','trial_start','trial_end'].includes(k) || k.startsWith('gift_')) keep(); }
     }));
+    $$('[data-gift]', P).forEach(ch => ch.onchange = async () => { await upd('clients', c.id, { [ch.dataset.gift]: ch.checked ? today() : null }, true); toast('تم الحفظ'); keep(); });
+    $('#logMsg').onclick = () => logMessage(c);
+    bindOutreachLog(P);
     bindDP(P);
     $('#delC').onclick = async () => { if (!(await confirmBox(`حذف ${c.brand} وكل بياناته نهائيًا؟`))) return; await del('clients', c.id); go('#/clients'); };
   }
@@ -618,19 +722,226 @@ function growthTimeline(cid) {
 }
 
 /* ================= 03 PIPELINE ================= */
-async function pPipeline() {
+const PIPE_COLS = [...PIPE, 'lost'];
+async function pPipeline(Q) {
+  const view = Q.view || localStorage.getItem('upscale_pview') || 'kanban'; localStorage.setItem('upscale_pview', view);
+  const fs = Q.st || '', fq = (Q.q || '').toLowerCase();
+  const qs = o => '#/pipeline?' + new URLSearchParams({ view, st: fs, q: Q.q || '', ...o });
+  const pre = D.clients.filter(c => PRE.includes(c.status));
+  const LIMIT = 40;
+  let body = '';
+  if (view === 'kanban') {
+    body = `<div class="pipe">${PIPE_COLS.map(s => { const list = D.clients.filter(c => c.status === s && (!fq || hitC(c, fq))).sort((a, b) => (a.next_followup || '9').localeCompare(b.next_followup || '9')); return `<div class="col" data-pcol="${s}"><h4><span>${STG[s][1]}</span><span>${list.length}</span></h4>${list.slice(0, LIMIT).map(c => pCard(c)).join('')}${list.length > LIMIT ? `<a class="btn sm" style="width:100%;text-align:center" href="${qs({ view: 'list', st: s })}">+${list.length - LIMIT} عرض الكل</a>` : ''}</div>`; }).join('')}</div>
+    ${D.clients.some(c => ['paused','churned'].includes(c.status)) ? `<div class="sec" style="margin-top:20px"><h3>Paused / Churned</h3><div class="row">${D.clients.filter(c => ['paused','churned'].includes(c.status)).map(c => `<a class="btn sm" href="#/c/${c.id}/overview">${esc(c.brand)} · ${STG[c.status][1]}</a>`).join('')}</div></div>` : ''}`;
+  } else {
+    const list = D.clients.filter(c => (fs ? c.status === fs : (PRE.includes(c.status) || c.status === 'lost')) && (!fq || hitC(c, fq))).sort((a, b) => PIPE_COLS.indexOf(a.status) - PIPE_COLS.indexOf(b.status) || (a.next_followup || '9').localeCompare(b.next_followup || '9'));
+    const lastTpl = id => { const o = D.outreach.filter(x => x.client_id === id && x.template_id).sort((a, b) => b.date.localeCompare(a.date))[0]; return o ? D.templates.find(t => t.id === o.template_id)?.title || '' : ''; };
+    body = `<div class="wrap scroll">${list.length ? `<table class="dt plist"><thead><tr><th>البراند</th><th>Instagram</th><th>المرحلة</th><th>آخر تواصل</th><th>المتابعة</th><th>آخر رسالة</th><th>🎁</th><th></th></tr></thead><tbody>${list.map(c => `<tr data-pl="${c.id}"><td><a href="#/c/${c.id}/info">${esc(c.brand)}</a>${c.niche ? `<div class="sub">${esc(c.niche)}</div>` : ''}</td><td class="ltr">${c.instagram ? `<a href="${igUrl(c.instagram)}" target="_blank" rel="noopener">${esc(c.instagram)}</a>` : '—'}</td><td><select class="selb sm" data-pst>${STAGES.map(s => `<option value="${s[0]}" ${s[0] === c.status ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></td><td class="n">${dLabel(c.last_contact)}</td><td><input readonly data-dp="date" data-pfu class="dpi ltr selb sm" value="${esc(c.next_followup || '')}" placeholder="—" style="width:112px;${c.next_followup && c.next_followup <= today() ? 'color:var(--bad)' : ''}"></td><td>${esc(lastTpl(c.id)) || '—'}</td><td>${c.gift_guide_at ? '📘' : ''}${c.gift_photoshoot_at ? '📸' : ''}</td><td style="white-space:nowrap"><button class="btn sm" data-pdm>${c.status === 'prospect' ? '📩 DM' : '↻ متابعة'}</button> <button class="btn sm" data-pmsg title="تسجيل رسالة">✎</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">لا يوجد</div>'}</div>`;
+  }
+  const cnt = s => D.clients.filter(c => c.status === s).length;
   shell('pipeline', `
-  <div class="top"><div><div class="mono">03 · Leads & Pipeline</div><h1>دورة حياة العميل</h1></div><div class="row"><button class="btn" id="addL">+ عميل محتمل</button></div></div>
-  <div class="kpis sec">${kpi('LEADS', D.clients.filter(c => c.status === 'lead').length)}${kpi('NEGOTIATION', D.clients.filter(c => c.status === 'negotiation').length)}${kpi('PIPELINE VALUE', money(D.clients.filter(c => ['lead','negotiation'].includes(c.status)).reduce((a, c) => a + (N(c.lead_value) || N(c.retainer) || 0), 0)))}${kpi('ACTIVE', D.clients.filter(c => ACTIVE.includes(c.status)).length)}</div>
-  <div class="pipe">${PIPE.map(s => { const list = D.clients.filter(c => c.status === s); return `<div class="col"><h4><span>${STG[s][1]}</span><span>${list.length}</span></h4>${list.map(c => `<div class="tk pc" data-cid="${c.id}"><b>${esc(c.brand)}</b><div class="m">${c.contact_name ? `<span>${esc(c.contact_name)}</span>` : ''}${N(c.lead_value) || N(c.retainer) ? `<span class="ltr">${fmt(N(c.lead_value) || N(c.retainer))}</span>` : ''}${c.next_followup ? `<span class="ltr ${c.next_followup <= today() ? 'od' : ''}">↻ ${dLabel(c.next_followup)}</span>` : ''}</div><div class="mv"><button data-mv="-1" title="السابق">›</button><button data-open title="فتح">↗</button><button data-mv="1" title="التالي">‹</button></div></div>`).join('')}</div>`; }).join('')}</div>
-  ${D.clients.some(c => ['paused','churned'].includes(c.status)) ? `<div class="sec" style="margin-top:20px"><h3>Paused / Churned</h3><div class="row">${D.clients.filter(c => ['paused','churned'].includes(c.status)).map(c => `<a class="btn sm" href="#/c/${c.id}/overview">${esc(c.brand)} · ${STG[c.status][1]}</a>`).join('')}</div></div>` : ''}`);
+  <div class="top"><div><div class="mono">03 · Leads & Pipeline</div><h1>العملاء المحتملين</h1></div><div class="row"><button class="btn" id="impL">⬆ استيراد CSV / Excel</button><button class="btn pri" id="addL">+ براند</button></div></div>
+  <div class="grid2"><div>${outreachStats()}</div><div class="sec"><h3>Pipeline</h3><div class="kpis">${kpi('PROSPECTS', cnt('prospect'))}${kpi('DM SENT', cnt('dm_sent'))}${kpi('REPLIED', cnt('replied'))}${kpi('FREE TRIAL', cnt('free_trial'))}${kpi('LEAD + NEGOTIATION', cnt('lead') + cnt('negotiation'))}${kpi('LOST', cnt('lost'))}</div></div></div>
+  <div class="row sec"><div class="seg">${[['kanban','Kanban'],['list','List']].map(([k, l]) => `<button class="${view === k ? 'on' : ''}" data-go="${qs({ view: k })}">${l}</button>`).join('')}</div>
+  <input class="selb" id="pQ" placeholder="بحث…" value="${esc(Q.q || '')}" style="min-width:200px">
+  ${view === 'list' ? `<select class="selb" id="pS"><option value="">كل المحتملين</option>${PIPE_COLS.map(s => `<option value="${s}" ${fs === s ? 'selected' : ''}>${STG[s][1]} (${cnt(s)})</option>`).join('')}</select>` : ''}</div>
+  ${body}`);
+  const P = $('#page');
+  $$('[data-go]', P).forEach(e => e.onclick = () => go(e.dataset.go));
   $('#addL').onclick = () => addClient(true);
-  $$('.pc').forEach(card => {
+  $('#impL').onclick = () => importProspects();
+  let t; $('#pQ').oninput = e => { clearTimeout(t); t = setTimeout(() => { go(qs({ q: e.target.value })); setTimeout(() => { const i = $('#pQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30); }, 350); };
+  if ($('#pS')) $('#pS').onchange = e => go(qs({ st: e.target.value }));
+  $$('.pc', P).forEach(card => {
     const c = cl(card.dataset.cid);
-    $('[data-open]', card).onclick = e => { e.stopPropagation(); go('#/c/' + c.id + '/overview'); };
-    $$('[data-mv]', card).forEach(b => b.onclick = async e => { e.stopPropagation(); const i = PIPE.indexOf(c.status) + +b.dataset.mv; if (i < 0 || i >= PIPE.length) return; const prev = c.status; const n = await upd('clients', c.id, { status: PIPE[i] }, true); await onStatusChange(n, prev); keep(); });
-    card.onclick = () => go('#/c/' + c.id + '/overview');
+    card.ondragstart = e => { e.dataTransfer.setData('text/plain', c.id); card.classList.add('drag'); };
+    card.ondragend = () => card.classList.remove('drag');
+    $('[data-open]', card).onclick = e => { e.stopPropagation(); go('#/c/' + c.id + '/info'); };
+    $('[data-dm]', card).onclick = async e => { e.stopPropagation(); await quickDM(c); keep(); };
+    $('[data-lost]', card).onclick = async e => { e.stopPropagation(); await markLost(c); };
+    $$('[data-mv]', card).forEach(b => b.onclick = async e => { e.stopPropagation(); const i = PIPE.indexOf(c.status) + +b.dataset.mv; if (c.status === 'lost' || i < 0 || i >= PIPE.length) return; await setStage(c, PIPE[i]); });
+    card.onclick = () => go('#/c/' + c.id + '/info');
   });
+  $$('[data-pcol]', P).forEach(col => {
+    col.ondragover = e => { e.preventDefault(); col.classList.add('over'); };
+    col.ondragleave = () => col.classList.remove('over');
+    col.ondrop = async e => { e.preventDefault(); col.classList.remove('over'); const c = cl(e.dataTransfer.getData('text/plain')); if (!c || c.status === col.dataset.pcol) return; if (col.dataset.pcol === 'lost') return markLost(c); await setStage(c, col.dataset.pcol); };
+  });
+  $$('[data-pl]', P).forEach(tr => {
+    const c = cl(tr.dataset.pl);
+    $('[data-pst]', tr).onchange = async e => { if (e.target.value === 'lost') return markLost(c); await setStage(c, e.target.value); };
+    $('[data-pfu]', tr).addEventListener('change', async e => { await upd('clients', c.id, { next_followup: e.target.value || null }, true); keep(); });
+    $('[data-pdm]', tr).onclick = async () => { await quickDM(c); keep(); };
+    $('[data-pmsg]', tr).onclick = () => logMessage(c);
+  });
+  bindDP(P);
+}
+const hitC = (c, q) => [c.brand, c.contact_name, c.instagram, c.niche, c.phone, c.notes].some(s => String(s || '').toLowerCase().includes(q));
+const igUrl = h => /^https?:/.test(h) ? h : 'https://instagram.com/' + String(h).replace(/^@/, '');
+function pCard(c) {
+  const td = today();
+  return `<div class="tk pc" draggable="true" data-cid="${c.id}"><b>${esc(c.brand)}</b><div class="m">${c.instagram ? `<span class="ltr">${esc(c.instagram)}</span>` : ''}${N(c.lead_value) ? `<span class="ltr">${fmt(N(c.lead_value))}</span>` : ''}${c.last_contact ? `<span class="ltr">✉ ${dLabel(c.last_contact)}</span>` : ''}${c.next_followup ? `<span class="ltr ${c.next_followup <= td ? 'od' : ''}">↻ ${dLabel(c.next_followup)}</span>` : ''}${c.gift_guide_at ? '<span>📘</span>' : ''}${c.gift_photoshoot_at ? '<span>📸</span>' : ''}${c.status === 'free_trial' && c.trial_end ? `<span class="ltr ${c.trial_end <= td ? 'od' : ''}">⏳ ${dLabel(c.trial_end)}</span>` : ''}</div>
+  <div class="mv"><button data-mv="-1" title="السابق">›</button><button data-dm title="${c.status === 'prospect' ? 'أرسلت DM' : 'تابعت'}">${c.status === 'prospect' ? '📩' : '↻'}</button><button data-open title="فتح">↗</button><button data-lost title="LOST">✕</button><button data-mv="1" title="التالي">‹</button></div></div>`;
+}
+async function setStage(c, s) { const prev = c.status; const n = await upd('clients', c.id, { status: s }, true); await onStatusChange(n, prev); keep(); }
+async function markLost(c) {
+  const v = await modal('LOST · ' + c.brand, `<div class="form two">${fld(['lost_reason','السبب','sel',['','رفض','ما رد / اختفى','السعر / النسبة','عنده وكالة','مو مناسب','أخرى']], { lost_reason: c.lost_reason || '' })}${fld(['note','ملاحظة'])}</div>`, { ok: 'تأكيد' });
+  if (!v) return keep();
+  const prev = c.status; const n = await upd('clients', c.id, { status: 'lost', lost_reason: [v.lost_reason, v.note].filter(Boolean).join(' — ') || null, next_followup: null }, true);
+  await onStatusChange(n, prev); keep();
+}
+
+/* ---------- import CSV / Excel ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : (text.split('\n')[0].includes('\t') ? '\t' : ',');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim()));
+}
+const IMP_F = [['brand','اسم البراند *',['brand','name','براند','اسم','store','متجر','account','حساب']],['instagram','Instagram',['insta','ig','انستا','إنستا','انستقرام']],['tiktok','TikTok',['tiktok','تيك']],['contact_name','اسم صاحب البراند',['owner','contact','صاحب','المالك','العميل']],['phone','الجوال / واتساب',['phone','mobile','whats','جوال','واتس','رقم','هاتف']],['email','الإيميل',['mail','ايميل','إيميل','بريد']],['website','الموقع',['site','web','url','موقع','link','رابط']],['niche','المجال',['niche','category','مجال','نوع','فئة','قسم']],['notes','ملاحظات',['note','ملاحظ']],['next_followup','المتابعة (YYYY-MM-DD)',['follow','متابعة']]];
+async function importProspects() {
+  const pick = await modal('استيراد براندات (CSV / Excel)', `<div class="f"><label>الملف (.csv أو .xlsx) — أول صف = عناوين الأعمدة</label><input type="file" id="impF" accept=".csv,.txt,.xlsx,.xls"></div>`, { ok: 'التالي', onOpen: (r, done) => { $('#impF', r).onchange = e => { window.__impFile = e.target.files[0]; }; } });
+  const file = window.__impFile; window.__impFile = null;
+  if (!pick || !file) return;
+  let rows;
+  try {
+    if (/\.xlsx?$/i.test(file.name)) {
+      const mod = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm'); const XLSX = mod.read ? mod : mod.default;
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }).filter(r => r.some(x => String(x).trim()));
+    } else rows = parseCSV((await file.text()).replace(/^﻿/, ''));
+  } catch (e) { return toast('تعذّر قراءة الملف: ' + e.message, true); }
+  if (!rows || rows.length < 2) return toast('الملف فاضي', true);
+  const head = rows[0].map(x => String(x).trim()), data = rows.slice(1);
+  const guess = keys => { const i = head.findIndex(h => keys.some(k => h.toLowerCase().includes(k))); return i; };
+  const used = new Set(); const map = {};
+  IMP_F.forEach(([k, , keys]) => { const i = guess(keys); if (i > -1 && !used.has(i)) { map[k] = i; used.add(i); } });
+  if (map.brand == null) map.brand = 0;
+  const v = await modal(`ربط الأعمدة · ${data.length} صف`, `<div class="form two">${IMP_F.map(([k, l]) => `<div class="f"><label>${l}</label><select name="${k}"><option value="">—</option>${head.map((h, i) => `<option value="${i}" ${map[k] === i ? 'selected' : ''}>${esc(h || 'عمود ' + (i + 1))}</option>`).join('')}</select></div>`).join('')}
+  ${fld(['_status','المرحلة','sel',PRE.map(s => [s, STG[s][1]])], { _status: 'prospect' })}${fld(['_source','المصدر','sel',['','DM','Cold call','Email','Referral','Inbound','Other']], { _source: 'DM' })}</div>
+  <div class="sub" style="margin-top:8px">أول صف: ${esc(data[0].slice(0, 4).join(' · '))}</div>`, { ok: 'استيراد', wide: true });
+  if (!v) return;
+  if (v.brand === '') return toast('اختر عمود اسم البراند', true);
+  const norm = s => String(s || '').toLowerCase().replace(/^@/, '').replace(/https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '').trim();
+  const haveB = new Set(D.clients.map(c => norm(c.brand))), haveI = new Set(D.clients.map(c => norm(c.instagram)).filter(Boolean));
+  const out = []; let dup = 0;
+  for (const r of data) {
+    const o = { status: v._status || 'prospect', lead_source: v._source || null };
+    IMP_F.forEach(([k]) => { if (v[k] !== '' && v[k] != null) { const val = String(r[+v[k]] ?? '').trim(); if (val) o[k] = val; } });
+    if (!o.brand) { if (o.instagram) o.brand = norm(o.instagram); else continue; }
+    if (o.next_followup && !/^\d{4}-\d{2}-\d{2}$/.test(o.next_followup)) delete o.next_followup;
+    const kb = norm(o.brand), ki = norm(o.instagram);
+    if (haveB.has(kb) || (ki && haveI.has(ki))) { dup++; continue; }
+    haveB.add(kb); if (ki) haveI.add(ki); out.push(o);
+  }
+  if (!out.length) return toast(`لا يوجد جديد (${dup} مكرر)`, true);
+  let added = 0;
+  for (let i = 0; i < out.length; i += 200) {
+    const { data: rs, error } = await sb.from('clients').insert(out.slice(i, i + 200)).select();
+    if (error) { toast(error.message, true); break; }
+    D.clients.push(...rs); added += rs.length;
+  }
+  log('import', 'clients', `${added} prospects` + (dup ? ` · ${dup} duplicates skipped` : ''), null);
+  toast(`تم استيراد ${added}` + (dup ? ` · تخطي ${dup} مكرر` : ''));
+  go('#/pipeline?view=list');
+}
+
+/* ================= OUTREACH MESSAGES ================= */
+async function pOutreach(Q) {
+  if (!D.templates.length && !setting('templates_seeded', false)) { for (const [title, category, body] of DEF_TEMPLATES) await ins('templates', { title, category, body }, true); await setSetting('templates_seeded', true); }
+  const fc = Q.cat || '';
+  const uses = id => D.outreach.filter(o => o.template_id === id).length;
+  const replies = id => { const ids = new Set(D.outreach.filter(o => o.template_id === id).map(o => o.client_id)); return D.outreach.filter(o => o.kind === 'reply' && ids.has(o.client_id)).length; };
+  const list = D.templates.filter(t => !fc || t.category === fc);
+  shell('outreach', `<div class="top"><div><div class="mono">04 · Outreach Messages</div><h1>مكتبة الرسائل</h1></div><button class="btn pri" id="tAdd">+ رسالة</button></div>
+  <div class="row sec"><div class="seg"><button class="${!fc ? 'on' : ''}" data-go="#/outreach">الكل</button>${TPL_CAT.map(([k, l]) => `<button class="${fc === k ? 'on' : ''}" data-go="#/outreach?cat=${k}">${l}</button>`).join('')}</div></div>
+  <div class="tplg">${list.length ? list.map(t => `<div class="tpl" data-tpl="${t.id}"><div class="tplh"><b>${esc(t.title)}</b><span class="badge">${TPL_CAT.find(c => c[0] === t.category)?.[1] || ''}</span></div><pre>${esc(t.body)}</pre><div class="row"><button class="btn pri sm" data-tcopy>نسخ</button><button class="btn sm" data-tuse>استخدام مع براند</button><button class="btn sm" data-tedit>تعديل</button><span class="sp"></span><span class="mono ltr" style="margin:0">${uses(t.id)} SENT · ${replies(t.id)} REPLIES</span><button class="x" data-tdel>✕</button></div></div>`).join('') : '<div class="empty">لا يوجد</div>'}</div>`);
+  const P = $('#page');
+  $$('[data-go]', P).forEach(e => e.onclick = () => go(e.dataset.go));
+  const edit = async t => {
+    const v = await modal(t ? 'تعديل الرسالة' : 'رسالة جديدة', `<div class="form two">${fld(['title','العنوان'], t || {})}${fld(['category','النوع','sel',TPL_CAT], t || { category: fc || 'dm' })}<div class="f w3"><label>النص — استخدم [اسم البراند] [الاسم] كأماكن تعبئة</label><textarea name="body" style="min-height:220px">${esc(t?.body || '')}</textarea></div></div>`, { wide: true });
+    if (!v || !v.body.trim()) return;
+    if (t) await upd('templates', t.id, { title: v.title || 'رسالة', category: v.category, body: v.body }, true); else await ins('templates', { title: v.title || 'رسالة', category: v.category, body: v.body }, true);
+    keep();
+  };
+  $('#tAdd').onclick = () => edit(null);
+  $$('[data-tpl]', P).forEach(box => {
+    const t = D.templates.find(x => x.id === box.dataset.tpl);
+    $('[data-tcopy]', box).onclick = async () => { await copyText(t.body); toast('تم النسخ'); };
+    $('[data-tedit]', box).onclick = () => edit(t);
+    $('[data-tdel]', box).onclick = async () => { if (await confirmBox('حذف الرسالة؟')) { await del('templates', t.id); keep(); } };
+    $('[data-tuse]', box).onclick = async () => {
+      const opts = D.clients.filter(c => !['paused','churned'].includes(c.status)).sort((a, b) => PIPE_COLS.indexOf(a.status) - PIPE_COLS.indexOf(b.status));
+      const v = await modal('استخدام: ' + t.title, `<div class="form two">${fld(['client_id','البراند','sel',[['', '— اختر —'], ...opts.map(c => [c.id, c.brand + ' · ' + (STG[c.status]?.[1] || '')])]])}${fld(['kind','النوع','sel',OUT_KIND], { kind: t.category === 'followup' ? 'followup' : 'dm' })}</div><div class="sub">يتم نسخ النص مع اسم البراند وتسجيل الرسالة للبراند.</div>`, { ok: 'نسخ وتسجيل' });
+      if (!v || !v.client_id) return;
+      const c = cl(v.client_id);
+      const text = t.body.replace(/\[اسم البراند\]/g, c.brand || '').replace(/\[الاسم\]/g, c.contact_name || c.brand || '');
+      await copyText(text);
+      await ins('outreach', { client_id: c.id, date: today(), kind: v.kind, template_id: t.id }, true);
+      const patch = { last_contact: today(), next_followup: addDays(today(), 3) }; const prev = c.status;
+      if (v.kind === 'dm' && c.status === 'prospect') patch.status = 'dm_sent';
+      const n = await upd('clients', c.id, patch, true); if (patch.status) log('status', 'clients', 'PROSPECT → DM SENT', c.id);
+      toast('تم النسخ والتسجيل — الصقها في DM'); keep();
+    };
+  });
+}
+
+/* ================= CONTENT CALENDAR ================= */
+const CT_F = [['idea','الفكرة','text','','w3'],['status','الحالة','sel',CT_ST],['platform','المنصة','sel',CT_PLAT],['format','الفورمات','sel',CT_FMT],['content_type','نوع المحتوى','sel',CT_TYPE],['publish_date','تاريخ النشر','date'],['views','المشاهدات','num'],['hook','الهوك','text','','w3'],['caption','الكابشن','area','','w3'],['url','الرابط','ltr','','w3'],['notes','ملاحظات','area','','w3']];
+async function contentModal(x, preset = {}) {
+  const v = await modal(x ? 'تعديل بوست' : 'بوست جديد', `<div class="form two">${CT_F.map(f => fld(f, x || { status: 'idea', platform: 'Instagram + TikTok', ...preset })).join('')}</div>${x ? '<div class="row" style="margin-top:10px"><button class="btn del sm" id="ctDel">حذف</button></div>' : ''}`, { wide: true, onOpen: (r, done) => { const b = $('#ctDel', r); if (b) b.onclick = () => done('__del'); } });
+  if (v === '__del') { if (await confirmBox('حذف البوست؟')) { await del('content', x.id); return true; } return null; }
+  if (!v) return null;
+  if (!v.idea) { toast('اكتب الفكرة', true); return null; }
+  numify(v, ['views']);
+  return x ? upd('content', x.id, v, true) : ins('content', v, true);
+}
+async function pContent(Q) {
+  const view = Q.view || localStorage.getItem('upscale_cview') || 'kanban'; localStorage.setItem('upscale_cview', view);
+  const mo = Q.m || thisMonth();
+  const qs = o => '#/content?' + new URLSearchParams({ view, m: mo, ...o });
+  const inMonth = D.content.filter(x => (x.publish_date || '').startsWith(mo));
+  const posted = inMonth.filter(x => x.status === 'posted');
+  const views = posted.reduce((a, x) => a + (N(x.views) || 0), 0);
+  let body;
+  if (view === 'kanban') {
+    body = `<div class="kan ckan">${CT_ST.map(([s, l]) => { const list = D.content.filter(x => x.status === s).sort((a, b) => (a.publish_date || '9').localeCompare(b.publish_date || '9')); return `<div class="col" data-ccol="${s}"><h4><span>${l}</span><span>${list.length}</span></h4>${list.map(x => `<div class="tk" draggable="true" data-ct="${x.id}"><b>${esc(x.idea)}</b>${x.hook ? `<div class="sub clip" style="max-width:none">${esc(x.hook)}</div>` : ''}<div class="m">${x.platform ? `<span>${esc(x.platform)}</span>` : ''}${x.format ? `<span>${esc(x.format)}</span>` : ''}${x.content_type ? `<span>${esc(x.content_type)}</span>` : ''}${x.publish_date ? `<span class="ltr">${dLabel(x.publish_date)}</span>` : ''}${N(x.views) != null ? `<span class="ltr">👁 ${fmt(N(x.views))}</span>` : ''}</div></div>`).join('')}</div>`; }).join('')}</div>`;
+  } else {
+    const [y, mm] = mo.split('-').map(Number);
+    const first = new Date(y, mm - 1, 1).getDay(), dim = new Date(y, mm, 0).getDate();
+    let cells = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].map(d => `<div class="cwd">${d}</div>`).join('');
+    for (let i = 0; i < first; i++) cells += '<div class="cd o"></div>';
+    for (let d = 1; d <= dim; d++) { const iso = mo + '-' + pad(d); const xs = D.content.filter(x => x.publish_date === iso); cells += `<div class="cd ${iso === today() ? 't' : ''}" data-cday="${iso}"><span class="dn2">${d}</span>${xs.map(x => `<div class="ce cst-${x.status}" data-ct="${x.id}" draggable="true">${esc(x.idea)}</div>`).join('')}</div>`; }
+    const unsched = D.content.filter(x => !x.publish_date && x.status !== 'posted');
+    body = `<div class="row sec"><button class="btn sm" data-go="${qs({ m: addMonths(mo, -1) })}">›</button><b class="ltr" style="font-family:var(--wide);font-weight:300;min-width:110px;text-align:center">${mLabel(mo)}</b><button class="btn sm" data-go="${qs({ m: addMonths(mo, 1) })}">‹</button><span class="sub">دبل كليك على يوم = بوست جديد · اسحب البوست ليوم آخر</span></div><div class="cal">${cells}</div>
+    ${unsched.length ? `<div class="sec" style="margin-top:18px"><h3>بدون تاريخ</h3><div class="row">${unsched.map(x => `<span class="btn sm" data-ct="${x.id}" draggable="true">${esc(x.idea)} · ${CT_ST.find(s => s[0] === x.status)?.[1]}</span>`).join('')}</div></div>` : ''}`;
+  }
+  shell('content', `<div class="top"><div><div class="mono">Content Calendar · @upscalebrand</div><h1>تقويم المحتوى</h1></div><button class="btn pri" id="ctAdd">+ بوست</button></div>
+  <div class="kpis sec">${kpi('PLANNED · ' + mLabel(mo), inMonth.length)}${kpi('POSTED', posted.length)}${kpi('VIEWS', fmt(views))}${kpi('AVG VIEWS', posted.length ? fmt(views / posted.length) : '—')}${kpi('IDEAS', D.content.filter(x => x.status === 'idea').length)}${kpi('IN PRODUCTION', D.content.filter(x => ['script','filming','editing'].includes(x.status)).length)}</div>
+  <div class="row sec"><div class="seg">${[['kanban','Kanban'],['calendar','Calendar']].map(([k, l]) => `<button class="${view === k ? 'on' : ''}" data-go="${qs({ view: k })}">${l}</button>`).join('')}</div></div>${body}`);
+  const P = $('#page');
+  $$('[data-go]', P).forEach(e => e.onclick = () => go(e.dataset.go));
+  $('#ctAdd').onclick = async () => { if (await contentModal(null)) keep(); };
+  $$('[data-ct]', P).forEach(el => {
+    el.onclick = async ev => { ev.stopPropagation(); if (await contentModal(D.content.find(x => x.id === el.dataset.ct))) keep(); };
+    el.ondragstart = e => { e.dataTransfer.setData('text/plain', el.dataset.ct); el.classList.add('drag'); };
+    el.ondragend = () => el.classList.remove('drag');
+  });
+  const drop = (sel, key) => $$(sel, P).forEach(col => {
+    col.ondragover = e => { e.preventDefault(); col.classList.add('over'); };
+    col.ondragleave = () => col.classList.remove('over');
+    col.ondrop = async e => { e.preventDefault(); col.classList.remove('over'); const x = D.content.find(c => c.id === e.dataTransfer.getData('text/plain')); const val = col.dataset[key]; if (!x || !val) return; await upd('content', x.id, key === 'ccol' ? { status: val } : { publish_date: val }, true); keep(); };
+  });
+  drop('[data-ccol]', 'ccol'); drop('[data-cday]', 'cday');
+  $$('[data-cday]', P).forEach(d => d.ondblclick = async () => { if (await contentModal(null, { publish_date: d.dataset.cday, status: 'scheduled' })) keep(); });
 }
 
 /* ================= 04 TASKS ================= */
@@ -811,7 +1122,12 @@ function analyticsFor(cid, month) {
   const camps = D.campaigns.filter(r => (!cid || r.client_id === cid) && r.month === month && N(r.spend));
   const ranked = camps.map(r => ({ r, roas: roasOf(r), cpr: N(r.results) ? N(r.spend) / N(r.results) : null })).sort((a, b) => (b.roas ?? -1) - (a.roas ?? -1) || (a.cpr ?? 1e9) - (b.cpr ?? 1e9));
   const K = [['REVENUE','revenue',money],['AD SPEND','spend',money,1],['ROAS','roas',v => v != null ? fmt(v, 2) + 'x' : '—'],['CPA','cpa',v => fmt(v, 2),1],['CAC','cac',v => fmt(v, 2),1],['AOV','aov',v => fmt(v, 2)],['CONV. RATE','cr',v => v != null ? fmt(v, 2) + '%' : '—'],['ORDERS','orders',v => fmt(v)],['SESSIONS','sessions',v => fmt(v)],['RETURNING','returning',v => fmt(v)],['PROFIT (EST.)','profit',money],['GOAL','goal',v => cur0.goal ? Math.round((cur0.revenue || 0) / cur0.goal * 100) + '% of ' + fmt(v) : '—']];
-  const rowsCols = [{ k: 'month', l: 'Month', t: 'month' }, ...(cid ? [] : [{ k: 'client_id', l: 'Client', t: 'out', f: r => esc(cName(r.client_id)) }]), { k: 'revenue', l: 'Revenue', t: 'num' }, { k: 'ad_spend', l: 'Ad Spend', t: 'num' }, { k: 'orders', l: 'Orders', t: 'num' }, { k: 'sessions', l: 'Sessions', t: 'num' }, { k: 'new_customers', l: 'New Cust.', t: 'num' }, { k: 'returning_customers', l: 'Returning', t: 'num' }, { k: 'cogs', l: 'COGS + Shipping', t: 'num' }, { k: 'goal', l: 'Goal', t: 'num' }, { k: 'roas', l: 'ROAS', t: 'out', f: r => { const k = metricCalc(r); return k.roas ? fmt(k.roas, 2) + 'x' : '—'; } }, { k: 'milestone', l: 'Milestone', w: 140 }];
+  const shClients = (cid ? [cl(cid)] : D.clients.filter(c => c.baseline != null)).filter(Boolean);
+  const shNow = shClients.map(c => shareOf(c.id, month)), shPrev = shClients.map(c => shareOf(c.id, addMonths(month, -1)));
+  const sumK = (arr, k) => { const v = arr.map(s => s[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+  cur0.baseline = sumK(shNow, 'base'); cur0.extra = sumK(shNow, 'extra'); cur0.share = sumK(shNow, 'share'); prev.extra = sumK(shPrev, 'extra'); prev.share = sumK(shPrev, 'share');
+  K.unshift(['BASELINE','baseline',money], ['EXTRA SALES','extra',money], ['MY SHARE' + (cid && cl(cid)?.pct != null ? ' · ' + fmt(N(cl(cid).pct)) + '%' : ''),'share',money]);
+  const rowsCols = [{ k: 'month', l: 'Month', t: 'month' }, ...(cid ? [] : [{ k: 'client_id', l: 'Client', t: 'out', f: r => esc(cName(r.client_id)) }]), { k: 'revenue', l: 'Revenue', t: 'num' }, { k: 'ad_spend', l: 'Ad Spend', t: 'num' }, { k: 'orders', l: 'Orders', t: 'num' }, { k: 'sessions', l: 'Sessions', t: 'num' }, { k: 'new_customers', l: 'New Cust.', t: 'num' }, { k: 'returning_customers', l: 'Returning', t: 'num' }, { k: 'cogs', l: 'COGS + Shipping', t: 'num' }, { k: 'goal', l: 'Goal', t: 'num' }, { k: 'roas', l: 'ROAS', t: 'out', f: r => { const k = metricCalc(r); return k.roas ? fmt(k.roas, 2) + 'x' : '—'; } }, { k: 'extra', l: 'Extra Sales', t: 'out', f: r => fmt(shareOf(r.client_id, r.month).extra) }, { k: 'share', l: 'My Share', t: 'out', f: r => fmt(shareOf(r.client_id, r.month).share) }, { k: 'milestone', l: 'Milestone', w: 140 }];
   const mrows = D.metrics.filter(m => !cid || m.client_id === cid).sort((a, b) => b.month.localeCompare(a.month) || cName(a.client_id).localeCompare(cName(b.client_id)));
   return `<div class="row sec"><input readonly data-dp="month" class="dpi ltr selb" id="anM" value="${month}" style="width:130px"><span class="mono">vs ${mLabel(addMonths(month, -1))}</span></div>
   <div class="kpis sec">${K.map(([l, k, f, inv]) => { const [t, cls] = k === 'goal' ? [null, ''] : chgTxt(cur0[k], prev[k], inv); return kpi(l, f(cur0[k]), t, cls); }).join('')}</div>
@@ -883,13 +1199,14 @@ async function pFinance(Q) {
   const last6 = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
   shell('finance', `<div class="top"><div><div class="mono">10 · Financial Management</div><h1>المالية</h1></div>
   <div class="row"><input readonly data-dp="month" class="dpi ltr selb" id="fiM" value="${month}" style="width:130px"><button class="btn" id="fiInv">إنشاء فواتير ${mLabel(month)}</button></div></div>
-  <div class="kpis sec">${kpi('REVENUE · ' + mLabel(month), money(rev))}${kpi('EXPENSES', money(exp))}${kpi('NET PROFIT', money(rev - exp))}${kpi('MRR (RECURRING)', money(mrr()))}${kpi('OUTSTANDING', money(outstanding()))}${kpi('REVENUE ' + year, money(yRev))}${kpi('NET ' + year, money(yRev - yExp))}</div>
+  <div class="kpis sec">${kpi('REVENUE · ' + mLabel(month), money(rev))}${kpi('EXPENSES', money(exp))}${kpi('NET PROFIT', money(rev - exp))}${kpi('SHARE DUE · ' + mLabel(month), money(D.clients.reduce((a, c) => a + (shareOf(c.id, month).share || 0), 0)))}${kpi('MRR (RECURRING)', money(mrr()))}${kpi('OUTSTANDING', money(outstanding()))}${kpi('REVENUE ' + year, money(yRev))}${kpi('NET ' + year, money(yRev - yExp))}</div>
   <div class="sec"><h3>Revenue vs Expenses</h3>${barChart(last6, [{ label: 'Revenue', color: '#A8E6C9', vals: last6.map(m => revenueOf(m)), type: 'bar' }, { label: 'Expenses', color: '#F09A8E', vals: last6.map(m => expensesOf(m)), type: 'bar' }])}</div>
   <div class="grid2">
     <div class="sec"><h3>Revenue by Client</h3><div class="wrap">${byClient.length ? `<table class="dt"><thead><tr><th>العميل</th><th>الاشتراك</th><th>المحصّل</th><th>متأخرات</th></tr></thead><tbody>${byClient.map(([c, r, o]) => `<tr class="click" data-go="#/c/${c.id}/finance"><td>${esc(c.brand)}</td><td class="n">${fmt(N(c.retainer))}</td><td class="n">${fmt(r)}</td><td class="n ${o ? 'od' : ''}">${fmt(o)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">لا يوجد</div>'}</div></div>
     <div class="sec"><h3>Expenses by Category</h3><div class="card">${byCat.length ? byCat.map(([l, v]) => `<div class="li"><b class="ltr">${money(v)}</b><span>${l}</span><em>${exp ? Math.round(v / exp * 100) + '%' : ''}</em></div>`).join('') : '<div class="empty">لا يوجد</div>'}</div></div>
   </div>
-  <div class="sec"><h3>Payments <button class="btn sm" data-qa2="payment">+ دفعة</button></h3>${edTable('payments', pays, [{ k: 'client_id', l: 'العميل', t: 'client' }, { k: 'month', l: 'الشهر', t: 'month' }, { k: 'amount', l: 'المبلغ', t: 'num' }, { k: 'due_date', l: 'الاستحقاق', t: 'date' }, { k: 'status', l: 'الحالة', t: 'sel', o: PAY_ST }, { k: 'paid_date', l: 'تاريخ الدفع', t: 'date' }, { k: 'note', l: 'ملاحظة' }])}</div>
+  <div class="sec"><h3>حصتي من المبيعات الإضافية · ${mLabel(month)}</h3>${shareTable(month)}</div>
+  <div class="sec"><h3>Payments <button class="btn sm" data-qa2="payment">+ دفعة</button></h3>${edTable('payments', pays, [{ k: 'client_id', l: 'العميل', t: 'client' }, { k: 'kind', l: 'النوع', t: 'sel', o: PAY_KIND }, { k: 'month', l: 'الشهر', t: 'month' }, { k: 'amount', l: 'المبلغ', t: 'num' }, { k: 'due_date', l: 'الاستحقاق', t: 'date' }, { k: 'status', l: 'الحالة', t: 'sel', o: PAY_ST }, { k: 'paid_date', l: 'تاريخ الدفع', t: 'date' }, { k: 'note', l: 'ملاحظة' }])}</div>
   <div class="sec"><h3>Expenses <button class="btn sm" id="fiExp">+ مصروف</button></h3>${edTable('expenses', exps.sort((a, b) => (b.date || '').localeCompare(a.date || '')), [{ k: 'name', l: 'البند' }, { k: 'category', l: 'الفئة', t: 'sel', o: EXP_CAT }, { k: 'amount', l: 'المبلغ', t: 'num' }, { k: 'date', l: 'التاريخ', t: 'date' }, { k: 'recurring', l: 'شهري', t: 'chk' }, { k: 'note', l: 'ملاحظة' }])}</div>`);
   const P = $('#page');
   $$('[data-go]', P).forEach(e => e.onclick = () => go(e.dataset.go));
@@ -897,7 +1214,13 @@ async function pFinance(Q) {
   bindEd(P, keep, ['amount']);
   $('#fiM').addEventListener('change', e => go('#/finance?m=' + (e.target.value || thisMonth())));
   $('#fiExp').onclick = async () => { await ins('expenses', { date: month === thisMonth() ? today() : month + '-01', category: 'software', name: '', amount: null }); keep(); };
-  $('#fiInv').onclick = async () => { let n = 0; for (const c of D.clients.filter(c => ACTIVE.includes(c.status) && N(c.retainer))) { if (D.payments.some(p => p.client_id === c.id && p.month === month)) continue; await ins('payments', { client_id: c.id, month, amount: N(c.retainer), status: 'pending', due_date: month + '-' + pad(Math.min(28, +(c.start_date || '').slice(8, 10) || 1)) }, true); n++; } toast(n ? `تم إنشاء ${n} فواتير` : 'لا يوجد جديد'); if (n) log('auto', 'payments', mLabel(month) + ': ' + n); keep(); };
+  $('#fiInv').onclick = async () => { let n = 0; for (const c of D.clients.filter(c => ACTIVE.includes(c.status) && N(c.retainer))) { if (D.payments.some(p => p.client_id === c.id && p.month === month && (p.kind || 'retainer') === 'retainer')) continue; await ins('payments', { client_id: c.id, month, kind: 'retainer', amount: N(c.retainer), status: 'pending', due_date: month + '-' + pad(Math.min(28, +(c.start_date || '').slice(8, 10) || 1)) }, true); n++; } toast(n ? `تم إنشاء ${n} فواتير` : 'لا يوجد جديد'); if (n) log('auto', 'payments', mLabel(month) + ': ' + n); keep(); };
+}
+
+function shareTable(month) {
+  const list = D.clients.filter(c => N(c.pct) != null && (c.baseline != null || D.metrics.some(m => m.client_id === c.id && m.month === month)));
+  if (!list.length) return '<div class="card"><div class="empty">أضف Baseline والنسبة للعميل (البيانات ← Financial)، وإيرادات الشهر في التحليلات</div></div>';
+  return `<div class="wrap scroll"><table class="dt"><thead><tr><th>العميل</th><th>Revenue</th><th>Baseline</th><th>Extra Sales</th><th>%</th><th>حصتي</th><th>الدفعة</th></tr></thead><tbody>${list.map(c => { const s = shareOf(c.id, month); const p = D.payments.find(x => x.client_id === c.id && x.month === month && x.kind === 'share'); return `<tr class="click" data-go="#/c/${c.id}/analytics?month=${month}"><td>${esc(c.brand)}</td><td class="n">${fmt(s.rev)}</td><td class="n">${c.baseline == null ? '<span class="od">—</span>' : fmt(s.base)}</td><td class="n">${fmt(s.extra)}</td><td class="n">${fmt(s.pct)}%</td><td class="n" style="color:var(--ac)">${money(s.share)}</td><td>${p ? `<span class="badge">${PAY_ST.find(x => x[0] === p.status)?.[1]}</span>` : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
 /* ================= 11 MEETINGS ================= */
@@ -1016,7 +1339,7 @@ async function pAI(Q) {
   if ($('#aiM')) $('#aiM').addEventListener('change', e => go(qs({ month: e.target.value || thisMonth() })));
   if ($('#aiMt')) $('#aiMt').onchange = e => go(qs({ meeting: e.target.value }));
   const prompt = () => buildPrompt(action, cid, month, mt);
-  $('#aiCopy').onclick = async () => { await navigator.clipboard.writeText(prompt()); toast('تم النسخ — الصقه في Claude'); };
+  $('#aiCopy').onclick = async () => { await copyText(prompt()); toast('تم النسخ — الصقه في Claude'); };
   $('#aiRun').onclick = async () => {
     if (!cid && action !== 'meeting') return toast('اختر العميل', true);
     if (action === 'meeting' && !mt) return toast('اختر الاجتماع', true);
@@ -1027,7 +1350,7 @@ async function pAI(Q) {
       const text = j.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
       out.innerHTML = `<div class="md">${md(text)}</div>`;
       const after = $('#aiAfter'); after.innerHTML = `<button class="btn sm" id="aiCp">نسخ النتيجة</button>`;
-      $('#aiCp').onclick = () => { navigator.clipboard.writeText(text); toast('تم النسخ'); };
+      $('#aiCp').onclick = () => { copyText(text); toast('تم النسخ'); };
       if (action === 'meeting') {
         const mm = text.match(/```json\s*([\s\S]*?)```/); let items = []; try { items = JSON.parse(mm[1]); } catch (e) {}
         if (items.length) { after.insertAdjacentHTML('beforeend', `<button class="btn pri sm" id="aiTasks">إضافة ${items.length} مهام</button>`); $('#aiTasks').onclick = async () => { for (const it of items) await ins('tasks', { client_id: mt.client_id, title: String(it.title || '').slice(0, 300), due: /^\d{4}-\d{2}-\d{2}$/.test(it.due || '') ? it.due : null, priority: ['high','medium','low'].includes(it.priority) ? it.priority : 'medium', status: 'todo', source: 'ai-meeting' }, true); log('auto', 'tasks', 'AI meeting: ' + items.length, mt.client_id); toast('تمت الإضافة'); }; }
@@ -1054,7 +1377,7 @@ function md(t) {
 /* ================= 14 SETTINGS ================= */
 async function pSettings() {
   shell('settings', `<div class="top"><div><div class="mono">14 · Settings</div><h1>الإعدادات</h1></div></div>
-  <div class="sec"><h3>Agency</h3><div class="form">${fld(['agency_name','اسم الوكالة'], { agency_name: setting('agency_name', 'UPSCALE') })}${fld(['currency','العملة','sel',['SAR','USD','EGP','AED','EUR']], { currency: cur() })}${fld(['renewal_days','تنبيه التجديد قبل (يوم)','num'], { renewal_days: setting('renewal_days', 30) })}</div></div>
+  <div class="sec"><h3>Agency</h3><div class="form">${fld(['agency_name','اسم الوكالة'], { agency_name: setting('agency_name', 'UPSCALE') })}${fld(['currency','العملة','sel',['SAR','USD','EGP','AED','EUR']], { currency: cur() })}${fld(['renewal_days','تنبيه التجديد قبل (يوم)','num'], { renewal_days: setting('renewal_days', 30) })}${fld(['dm_target','هدف الـ DMs اليومي','num'], { dm_target: setting('dm_target', 50) })}</div></div>
   <div class="sec"><h3>Templates</h3><div class="form two"><div class="f"><label>Onboarding tasks (سطر لكل مهمة)</label><textarea id="tOn" style="min-height:240px">${esc(setting('onboarding_template', DEF_ONBOARD).join('\n'))}</textarea></div><div class="f"><label>Monthly cycle (سطر لكل بند)</label><textarea id="tMo" style="min-height:240px">${esc(setting('monthly_template', DEF_MONTHLY).join('\n'))}</textarea></div></div><div class="under"><button class="btn pri" id="sSave">حفظ</button></div></div>
   <div class="sec"><h3>AI Assistant (محفوظ على هذا الجهاز فقط)</h3><div class="form">${fld(['ai_key','Anthropic API key','pass'], { ai_key: localStorage.getItem('upscale_ai_key') || '' })}${fld(['ai_model','Model','ltr'], { ai_model: localStorage.getItem('upscale_ai_model') || 'claude-sonnet-5-5' })}<div class="f"><label>&nbsp;</label><button class="btn" id="aiSaveK">حفظ</button></div></div></div>
   <div class="sec"><h3>Data</h3><div class="row"><button class="btn" id="sExp">Export JSON ↓</button><a class="btn" href="#/activity">Activity Log</a></div></div>`);
@@ -1062,11 +1385,12 @@ async function pSettings() {
     await setSetting('agency_name', $('[name=agency_name]').value.trim() || 'UPSCALE');
     await setSetting('currency', $('[name=currency]').value);
     await setSetting('renewal_days', N($('[name=renewal_days]').value) || 30);
+    await setSetting('dm_target', N($('[name=dm_target]').value) || 50);
     await setSetting('onboarding_template', $('#tOn').value.split('\n').map(s => s.trim()).filter(Boolean));
     await setSetting('monthly_template', $('#tMo').value.split('\n').map(s => s.trim()).filter(Boolean));
     toast('تم الحفظ');
   };
-  $$('[name=agency_name],[name=currency],[name=renewal_days]').forEach(i => i.addEventListener('change', () => $('#sSave').click()));
+  $$('[name=agency_name],[name=currency],[name=renewal_days],[name=dm_target]').forEach(i => i.addEventListener('change', () => $('#sSave').click()));
   $('#aiSaveK').onclick = () => { localStorage.setItem('upscale_ai_key', $('[name=ai_key]').value.trim()); localStorage.setItem('upscale_ai_model', $('[name=ai_model]').value.trim() || 'claude-sonnet-5-5'); toast('تم الحفظ'); };
   $('#sExp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' })); a.download = 'upscale-os-' + today() + '.json'; a.click(); };
 }
